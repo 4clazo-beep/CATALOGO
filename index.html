@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BRAMY PARFUMS - Catálogo de Perfumería</title>
+    <title>BRAMY PARFUMS - Edición Especial Navideña</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -20,8 +20,18 @@
                             900: '#5c3a1c',
                             950: '#331e0e',
                         },
-                        darkBg: '#0b0b0f',
-                        cardBg: '#13131a'
+                        xmasRed: {
+                            600: '#b91c1c',
+                            800: '#991b1b',
+                            950: '#450a0a',
+                        },
+                        xmasGreen: {
+                            600: '#059669',
+                            800: '#065f46',
+                            950: '#022c22',
+                        },
+                        darkBg: '#07090e',
+                        cardBg: '#10131c'
                     },
                     fontFamily: {
                         serif: ['Playfair Display', 'serif'],
@@ -84,43 +94,90 @@
           }
       });
     </script>
-    <!-- Estilos y Animaciones de Halloween Profesional -->
+  
+    
+<!-- ESTILOS CSS PARA EL ÁRBOL DE NAVIDAD 3D -->
+<style>
+    @keyframes treeContainerFade {
+        0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .xmas-tree-widget {
+        animation: treeContainerFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        background: linear-gradient(135deg, rgba(16, 19, 28, 0.95) 0%, rgba(2, 44, 34, 0.95) 100%);
+        border: 1px solid rgba(212, 163, 71, 0.4);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), 0 0 20px rgba(5, 150, 105, 0.25);
+    }
+</style>
+<!-- ESTILOS Y ANIMACIÓN DEL WIDGET DE CUENTA REGRESIVA DE NOCHEBUENA -->
+<style>
+    @keyframes xmasCountdownPulse {
+        0%, 100% { border-color: rgba(212, 163, 71, 0.4); box-shadow: 0 0 15px rgba(212, 163, 71, 0.2); }
+        50% { border-color: rgba(239, 68, 68, 0.7); box-shadow: 0 0 25px rgba(239, 68, 68, 0.35); }
+    }
+    .xmas-countdown-card {
+        animation: xmasCountdownPulse 4s infinite ease-in-out;
+        background: linear-gradient(135deg, rgba(16, 19, 28, 0.95) 0%, rgba(20, 10, 15, 0.95) 100%);
+    }
+</style>
+    <!-- Estilos y Animaciones de Navidad Profesional -->
     <style>
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(3deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
         }
-        .halloween-float {
+        .xmas-float {
             animation: floatSlow 4s ease-in-out infinite;
         }
-        /* Resplandor místico naranja Halloween sutil para combinar con el oro */
-        .halloween-glow {
-            box-shadow: 0 0 25px rgba(249, 115, 22, 0.25);
+        /* Resplandor navideño dorado y rojo */
+        .xmas-glow {
+            box-shadow: 0 0 25px rgba(212, 163, 71, 0.3);
         }
-        @keyframes skeletonFloat {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-12px) rotate(-3deg); }
+        @keyframes snowfall {
+            0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(105vh) translateX(20px); opacity: 0.2; }
         }
-        .skeleton-animation {
-            animation: skeletonFloat 4s ease-in-out infinite;
+        .snowflake {
+            position: fixed;
+            top: -10vh;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 20;
+            animation: snowfall linear infinite;
         }
-        .bone-glow {
-            filter: drop-shadow(0 0 10px rgba(212, 163, 71, 0.3));
+        /* Luces de navidad parpadeantes */
+        @keyframes lightGlow {
+            0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 2px rgba(255,215,0,0.5)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255,215,0,0.9)); }
+        }
+        .xmas-light-pulse {
+            animation: lightGlow 2s infinite;
         }
     </style>
 </head>
-<!-- Esqueleto Animado Decorativo (Esquina Inferior Izquierda) -->
-    <div class="fixed bottom-4 left-4 z-30 hidden md:flex items-center space-x-3 bg-cardBg/90 border border-gold-500/30 px-4 py-2.5 rounded-2xl backdrop-blur-md skeleton-animation shadow-2xl pointer-events-none">
-        <div class="w-10 h-10 rounded-xl bg-gold-950/50 border border-gold-500/40 flex items-center justify-center text-gold-400 bone-glow">
-            <i class="fa-solid fa-skull text-lg animate-pulse"></i>
-        </div>
-        <div class="flex flex-col text-left">
-            <span class="text-[9px] uppercase tracking-widest text-gold-400 font-semibold leading-none">Edición Gótica</span>
-            <span class="text-white text-xs font-serif font-bold mt-1">Aromas de Ultratumba</span>
-        </div>
+
+<body class="bg-darkBg text-gray-100 min-h-screen flex flex-col selection:bg-gold-500 selection:text-black relative overflow-x-hidden">
+
+<!-- Contenedor de Nieve Animada en Pantalla -->
+<div id="snow-container" class="fixed inset-0 pointer-events-none z-20"></div>
+<!-- CONTENEDOR FLOTANTE DEL ÁRBOL NAVIDEÑO (ESQUINA INFERIOR IZQUIERDA) -->
+<div class="fixed bottom-6 left-6 z-40 flex items-center space-x-3.5 xmas-tree-widget px-4 py-3 rounded-2xl backdrop-blur-xl pointer-events-auto">
+    <div class="relative w-16 h-20 flex items-center justify-center flex-shrink-0">
+        <canvas id="xmasTreeCanvas" width="64" height="80"></canvas>
     </div>
-<body class="bg-darkBg text-gray-100 min-h-screen flex flex-col selection:bg-gold-500 selection:text-black">
-<!-- Fondo Dinámico con Desvanecimiento de Perfumes Reales (50 Imágenes) -->
+    <div class="flex flex-col text-left pr-1">
+        <div class="flex items-center space-x-1.5">
+            <span class="text-[9px] uppercase tracking-widest text-emerald-400 font-bold leading-none">Espíritu Festivo</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-gold-400 animate-ping"></span>
+        </div>
+        <span class="text-white text-xs font-serif font-bold mt-1">Navidad BRAMY</span>
+        <span class="text-[10px] text-gold-300 font-sans mt-0.5">Aromas de Elegancia</span>
+    </div>
+</div>
+
+<!-- Fondo Dinámico con Desvanecimiento de Perfumes Reales -->
 <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
     <div id="bgSlide1" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-100 filter brightness-[0.22] contrast-[1.1] scale-105"></div>
     <div id="bgSlide2" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-0 filter brightness-[0.22] contrast-[1.1] scale-105"></div>
@@ -132,19 +189,21 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <!-- Tocar el Logo activa la clave de administrador 1106 -->
             <div onclick="promptAdminAccess()" class="flex items-center space-x-3 cursor-pointer group" title="Acceso Administrador">
-                <div class="w-10 h-10 rounded-full border border-gold-500/50 flex items-center justify-center bg-gold-950/30 text-gold-400 group-hover:border-gold-400 shadow-[0_0_15px_rgba(197,142,43,0.2)]">
-                    <i class="fa-solid fa-gem text-lg"></i>
+                <div class="w-10 h-10 rounded-full border border-gold-500/50 flex items-center justify-center bg-gold-950/30 text-gold-400 group-hover:border-gold-400 shadow-[0_0_15px_rgba(197,142,43,0.2)] relative">
+                    <i class="fa-solid fa-tree text-emerald-400 text-sm"></i>
+                    <i class="fa-solid fa-hat-wizard absolute -top-1 -right-1 text-[10px] text-red-500"></i>
                 </div>
                 <div>
-                    <span class="text-xs uppercase tracking-[0.25em] text-gold-400 block font-semibold">ALTA PERFUMERIA</span>
+                    <span class="text-xs uppercase tracking-[0.25em] text-gold-400 block font-semibold">NAVIDAD 2026</span>
                     <h1 class="text-xl sm:text-2xl font-serif tracking-wider text-white group-hover:text-gold-300">BRAMY PARFUMS</h1>
                 </div>
             </div>
-            <!-- NUEVO: Contador en la parte superior -->
+
+            <!-- Contador en la parte superior -->
             <div class="flex items-center space-x-2.5 bg-gold-950/60 border border-gold-500/40 px-3.5 py-1.5 rounded-xl text-gold-300 shadow-md">
                 <i class="fa-solid fa-boxes-stacked text-gold-400 text-sm"></i>
                 <div class="flex flex-col text-left">
-                    <span class="text-[9px] uppercase tracking-wider text-gold-400 font-semibold leading-none">PRODUCTOS EN INVENTARIO</span>
+                    <span class="text-[9px] uppercase tracking-wider text-gold-400 font-semibold leading-none">INVENTARIO NAVIDEÑO</span>
                     <strong id="topInventoryCount" class="text-white text-sm font-serif font-bold mt-0.5">0</strong>
                 </div>
             </div>
@@ -158,36 +217,49 @@
             </div>
         </div>
     </header>
-    <!-- Decoración Flotante de Halloween (Esquina Superior Derecha) -->
-    <div class="fixed top-24 right-4 z-30 hidden sm:flex items-center space-x-2 bg-cardBg/80 border border-orange-500/40 px-3 py-1.5 rounded-full text-orange-400 backdrop-blur-md halloween-float halloween-glow pointer-events-none">
-        <i class="fa-solid fa-ghost text-xs animate-bounce"></i>
-        <span class="text-[10px] uppercase tracking-widest font-serif font-semibold text-orange-200">Edición Especial Halloween</span>
-        <i class="fa-solid fa-pumpkin text-xs"></i> <!-- Nota: se usa fa-solid fa-spider o fa-hat-wizard si prefieres -->
-    </div>
 
     <!-- Hero Section -->
     <section class="relative py-12 text-center bg-gradient-to-b from-cardBg/40 to-darkBg border-b border-gold-900/20">
-        <div class="max-w-7xl mx-auto px-4">
-            <span class="text-gold-400 uppercase tracking-[0.3em] text-xs font-semibold block mb-2">Colección Exclusiva</span>
-            <h2 class="text-3xl sm:text-5xl font-serif mb-4 text-white">Catálogo de Fragancias</h2>
-          
-               
-                          </div>
-            <!-- Mensaje Profesional de Alto Impacto (Imposible de no notar) -->
-            <div class="max-w-2xl mx-auto mb-6 px-6 py-4 rounded-2xl bg-gradient-to-r from-gold-950 via-cardBg to-gold-950 border-2 border-gold-400 shadow-[0_0_30px_rgba(212,163,71,0.35)] backdrop-blur-md relative overflow-hidden transition-all duration-1000">
-                <!-- Destello visual decorativo superior -->
-                <div class="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(212,163,71,0.15),transparent)] animate-pulse pointer-events-none"></div>
-                <div class="flex items-center justify-center space-x-3">
-                    <i class="fa-solid fa-sparkles text-gold-400 text-base animate-bounce"></i>
-                    <p id="perfumeQuote" class="text-gold-200 font-serif font-medium italic text-sm sm:text-base tracking-wide text-center transition-opacity duration-700 ease-in-out opacity-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                        "El perfume anuncia la llegada de una mujer y deja su recuerdo cuando se va." – Coco Chanel
-                    </p>
-                    <i class="fa-solid fa-sparkles text-gold-400 text-base animate-bounce"></i>
+        <div class="max-w-7xl mx-auto px-4 flex flex-col items-center">
+            <div class="inline-flex items-center space-x-2 bg-red-950/40 border border-red-500/30 px-3.5 py-1 rounded-full text-red-300 text-xs font-semibold mb-3">
+                <i class="fa-solid fa-candy-cane"></i>
+                <span>Colección Navideña Limitada</span>
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-serif mb-4 text-white">Fragancias para Celebrar</h2>
+
+            <!-- WIDGET DE CUENTA REGRESIVA REUBICADO DEBAJO DEL TÍTULO -->
+            <div class="inline-flex items-center space-x-3.5 xmas-countdown-card border px-4 py-2.5 rounded-2xl backdrop-blur-xl shadow-xl mb-6">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-950/80 to-gold-950/80 border border-gold-400/50 flex items-center justify-center text-red-400 shadow-inner">
+                    <i class="fa-solid fa-hourglass-half text-sm animate-spin" style="animation-duration: 8s;"></i>
+                </div>
+                <div class="flex flex-col text-left">
+                    <span class="text-[8px] uppercase tracking-[0.2em] text-gold-400 font-bold leading-none">Cuenta Regresiva para Navidad</span>
+                    <div class="flex items-center space-x-1.5 mt-1 font-serif text-white font-bold text-xs">
+                        <span id="xmasDays">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">d</span>
+                        <span class="text-gold-500">:</span>
+                        <span id="xmasHours">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">h</span>
+                        <span class="text-gold-500">:</span>
+                        <span id="xmasMins">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">m</span>
+                    </div>
                 </div>
             </div>
+          
+            <!-- Mensaje Profesional de Alto Impacto con Frases Navideñas y de Perfumería -->
+            <div class="max-w-2xl mx-auto mb-6 px-6 py-4 rounded-2xl bg-gradient-to-r from-gold-950 via-cardBg to-gold-950 border-2 border-gold-400 shadow-[0_0_30px_rgba(212,163,71,0.35)] backdrop-blur-md relative overflow-hidden transition-all duration-1000">
+                <div class="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(212,163,71,0.15),transparent)] animate-pulse pointer-events-none"></div>
+                <div class="flex items-center justify-center space-x-3">
+                    <i class="fa-solid fa-star text-gold-400 text-base animate-bounce"></i>
+                    <p id="perfumeQuote" class="text-gold-200 font-serif font-medium italic text-sm sm:text-base tracking-wide text-center transition-opacity duration-700 ease-in-out opacity-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                        "El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable."
+                    </p>
+                    <i class="fa-solid fa-star text-gold-400 text-base animate-bounce"></i>
+                </div>
+            </div>
+
             <!-- Buscador y Filtros -->
-            <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 bg-cardBg p-2 rounded-2xl border border-gold-900/40">
-                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Buscar por nombre o descripción..." class="w-full bg-transparent px-4 py-2 text-sm text-gray-200 focus:outline-none">
+            <div class="max-w-2xl mx-auto w-full flex flex-col sm:flex-row gap-2 bg-cardBg p-2 rounded-2xl border border-gold-900/40">
+                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Buscar fragancia navideña..." class="w-full bg-transparent px-4 py-2 text-sm text-gray-200 focus:outline-none">
                 <select id="sortBy" onchange="renderProducts()" class="bg-transparent px-4 py-2 text-sm text-gray-300 cursor-pointer">
                     <option value="newest" class="bg-cardBg text-white">Más Recientes</option>
                     <option value="price-asc" class="bg-cardBg text-white">Precio: Menor a Mayor</option>
@@ -220,7 +292,7 @@
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
 
-            <h3 class="text-2xl font-serif text-white mb-4">Administración del Catálogo</h3>
+            <h3 class="text-2xl font-serif text-white mb-4">Administración del Catálogo Navideño</h3>
 
             <!-- Formulario de Agregar -->
             <form onsubmit="handleFormSubmit(event)" class="space-y-3 mb-8 bg-darkBg/60 p-4 rounded-2xl border border-gold-900/30">
@@ -254,140 +326,192 @@
         </div>
     </div>
 
-    <script>
-        // Colección de 50 imágenes profesionales de perfume de alta definición (Unsplash HD)
-const bgPerfumeImages = [
-    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615397349754-cfa2066a298e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1563178406-4cdc2923acbc?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1512777576244-b846ac3d816f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1583445013765-46c20c4a6772?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1508746829417-e6f548d8d6ed?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615396899839-c99c121888b0?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1617897903246-719242758050?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615397349754-cfa2066a298e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1563178406-4cdc2923acbc?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1512777576244-b846ac3d816f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1583445013765-46c20c4a6772?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1508746829417-e6f548d8d6ed?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615396899839-c99c121888b0?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1617897903246-719242758050?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615397349754-cfa2066a298e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1563178406-4cdc2923acbc?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1512777576244-b846ac3d816f?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1583445013765-46c20c4a6772?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1508746829417-e6f548d8d6ed?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1615396899839-c99c121888b0?q=80&w=1600&auto=format&fit=crop"
-];// Frases elegantes y alusivas al uso de perfumes
-const perfumeQuotes = [
-    "«El perfume anuncia la llegada de una mujer y deja su recuerdo cuando se va.» – Coco Chanel",
-    "«Llevar una fragancia es dejar una estela de tu alma en cada lugar que visitas.»",
-    "«El perfume es la forma más intensa de la memoria; revive instantes eternos.»",
-    "«Una gota de perfume en la piel correcta es poesía que se respira.»",
-    "«El buen perfume es aquel que cuenta una historia silenciosa sobre quien lo lleva.»",
-    "«Vístete con elegancia; completa tu esencia con un aroma inolvidable.»",
-    "«El aroma es el idioma secreto de la distinción y la elegancia personal.»",
-    "«Un perfume exclusivo no cambia quién eres, revela lo extraordinario que hay en ti.»",
-    "«El lujo de un aroma perdura mucho después de que los pasos se han marchado.»",
-    "«El arte de la perfumería es darle forma visible al alma a través de los sentidos.»"
-];
-
-/// Rotación automática de mensajes aleatorios con animación de desvanecimiento cada 15 segundos
-function initQuoteRotator() {
-    const quoteElement = document.getElementById('perfumeQuote');
-    if (!quoteElement) return;
-
-    // Ejecutar de inmediato al cargar
-    setRandomQuote(quoteElement);
-
-    // Cambiar automáticamente cada 15 segundos (15000 milisegundos)
-    setInterval(() => {
-        // Paso 1: Desvanecer hacia abajo la opacidad (Fade Out)
-        quoteElement.style.opacity = 0;
-        
-        setTimeout(() => {
-            // Paso 2: Cambiar el texto de manera aleatoria mientras está oculto
-            const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
-            quoteElement.textContent = perfumeQuotes[randomIndex];
-            
-            // Paso 3: Aparecer suavemente con animación (Fade In)
-            quoteElement.style.opacity = 1;
-        }, 700); // Tiempo sincronizado con la transición CSS
-    }, 15000);
-}
-
-function setRandomQuote(element) {
-    const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
-    element.textContent = perfumeQuotes[randomIndex];
-}
-
-// Iniciar el rotador al cargar la página
-document.addEventListener('DOMContentLoaded', initQuoteRotator);
-let currentBgIndex = 0;
-let activeSlide = 1;
-
-function initBackgroundSlider() {
-    const slide1 = document.getElementById('bgSlide1');
-    const slide2 = document.getElementById('bgSlide2');
-    if (!slide1 || !slide2) return;
-
-    // Inicializar primera imagen
-    slide1.style.backgroundImage = `url('${bgPerfumeImages[0]}')`;
-
-    // Cambiar de imagen cada 5 segundos
-    setInterval(() => {
-        currentBgIndex = (currentBgIndex + 1) % bgPerfumeImages.length;
-        const nextImageUrl = bgPerfumeImages[currentBgIndex];
-
-        if (activeSlide === 1) {
-            slide2.style.backgroundImage = `url('${nextImageUrl}')`;
-            slide2.classList.remove('opacity-0');
-            slide2.classList.add('opacity-100');
-            slide1.classList.remove('opacity-100');
-            slide1.classList.add('opacity-0');
-            activeSlide = 2;
-        } else {
-            slide1.style.backgroundImage = `url('${nextImageUrl}')`;
-            slide1.classList.remove('opacity-0');
-            slide1.classList.add('opacity-100');
-            slide2.classList.remove('opacity-100');
-            slide2.classList.add('opacity-0');
-            activeSlide = 1;
+<!-- SCRIPT DE TIMING EN TIEMPO REAL -->
+<script>
+    function updateXmasCountdown() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        let xmasTarget = new Date(`December 24, ${currentYear} 23:59:59`);
+        if (now > xmasTarget) {
+            xmasTarget = new Date(`December 24, ${currentYear + 1} 23:59:59`);
         }
-    }, 5000);
-}
+        const diff = xmasTarget - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
 
-// Iniciar animación al cargar la página
-document.addEventListener('DOMContentLoaded', initBackgroundSlider);
+        const dEl = document.getElementById('xmasDays');
+        const hEl = document.getElementById('xmasHours');
+        const mEl = document.getElementById('xmasMins');
+
+        if (dEl && hEl && mEl) {
+            dEl.textContent = String(days).padStart(2, '0');
+            hEl.textContent = String(hours).padStart(2, '0');
+            mEl.textContent = String(mins).padStart(2, '0');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        updateXmasCountdown();
+        setInterval(updateXmasCountdown, 30000);
+    });
+</script>
+
+<!-- SCRIPT CANVAS ANIMACIÓN 3D DEL ÁRBOL -->
+<script>
+(function() {
+    const canvas = document.getElementById('xmasTreeCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    const particleCount = 70;
+    const particles = [];
+    let angle = 0;
+
+    for (let i = 0; i < particleCount; i++) {
+        const progress = i / particleCount;
+        particles.push({
+            y: 12 + progress * 58,
+            radius: progress * 24,
+            speed: 0.02 + Math.random() * 0.01,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 4 === 0 ? '#d4a347' : (i % 3 === 0 ? '#b91c1c' : '#10b981'),
+            size: 1.5 + Math.random() * 1.5
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.fillStyle = '#f59e0b';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(32, 10, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        particles.forEach(p => {
+            const currentAngle = angle * (p.y / 15) + p.phase;
+            const x = 32 + Math.cos(currentAngle) * p.radius;
+            const z = Math.sin(currentAngle); 
+            const scale = 0.7 + (z + 1) * 0.3; 
+            const alpha = 0.4 + (z + 1) * 0.3;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = scale * 6;
+            ctx.beginPath();
+            ctx.arc(x, p.y, p.size * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        angle += 0.03;
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+</script>
+
+    <!-- Scripts de Funcionalidad y Animación Navideña -->
+    <script>
+        function initSnowfall() {
+            const snowContainer = document.getElementById('snow-container');
+            if (!snowContainer) return;
+            const numberOfFlakes = 35;
+
+            for (let i = 0; i < numberOfFlakes; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                const size = Math.random() * 4 + 2 + 'px';
+                flake.style.width = size;
+                flake.style.height = size;
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = Math.random() * 8 + 5 + 's';
+                flake.style.animationDelay = Math.random() * 5 + 's';
+                snowContainer.appendChild(flake);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', initSnowfall);
+
+        const bgPerfumeImages = [
+            "https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=1600&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1512389142bc-9d67e713c7fe?q=80&w=1600&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1543255006-d6395b6f147f?q=80&w=1600&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=1600&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1576633587382-13ddf37b1fcb?q=80&w=1600&auto=format&fit=crop"
+        ];
+
+        const perfumeQuotes = [
+            "«El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable.»",
+            "«El perfume anuncia la llegada de la magia navideña y deja su recuerdo cuando se va.»",
+            "«Llevar una fragancia exclusiva en estas fiestas es dejar una estela de distinción.»",
+            "«El perfume es la forma más intensa de la memoria; revive la alegría de cada Navidad.»",
+            "«Vístete con elegancia esta temporada; completa tu esencia con un aroma de gala.»",
+            "«Un perfume de lujo no cambia quién eres, revela lo extraordinario que hay en ti en Navidad.»",
+            "«El aroma es el idioma secreto de la celebración y la elegancia personal en Nochebuena.»"
+        ];
+
+        function initQuoteRotator() {
+            const quoteElement = document.getElementById('perfumeQuote');
+            if (!quoteElement) return;
+            setRandomQuote(quoteElement);
+
+            setInterval(() => {
+                quoteElement.style.opacity = 0;
+                setTimeout(() => {
+                    const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
+                    quoteElement.textContent = perfumeQuotes[randomIndex];
+                    quoteElement.style.opacity = 1;
+                }, 700);
+            }, 15000);
+        }
+
+        function setRandomQuote(element) {
+            const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
+            element.textContent = perfumeQuotes[randomIndex];
+        }
+
+        document.addEventListener('DOMContentLoaded', initQuoteRotator);
+
+        let currentBgIndex = 0;
+        let activeSlide = 1;
+
+        function initBackgroundSlider() {
+            const slide1 = document.getElementById('bgSlide1');
+            const slide2 = document.getElementById('bgSlide2');
+            if (!slide1 || !slide2) return;
+
+            slide1.style.backgroundImage = `url('${bgPerfumeImages[0]}')`;
+
+            setInterval(() => {
+                currentBgIndex = (currentBgIndex + 1) % bgPerfumeImages.length;
+                const nextImageUrl = bgPerfumeImages[currentBgIndex];
+
+                if (activeSlide === 1) {
+                    slide2.style.backgroundImage = `url('${nextImageUrl}')`;
+                    slide2.classList.remove('opacity-0');
+                    slide2.classList.add('opacity-100');
+                    slide1.classList.remove('opacity-100');
+                    slide1.classList.add('opacity-0');
+                    activeSlide = 2;
+                } else {
+                    slide1.style.backgroundImage = `url('${nextImageUrl}')`;
+                    slide1.classList.remove('opacity-0');
+                    slide1.classList.add('opacity-100');
+                    slide2.classList.remove('opacity-100');
+                    slide2.classList.add('opacity-0');
+                    activeSlide = 1;
+                }
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initBackgroundSlider);
+
         window.products = [];
         let currentCategory = 'Todos';
 
@@ -419,12 +543,13 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
             const grid = document.getElementById('productGrid');
             const searchVal = document.getElementById('searchInput').value.toLowerCase();
             const sortBy = document.getElementById('sortBy').value;
-           // NUEVO: Sumar el stock total de todos los productos incluyendo los nuevos
+            
             const totalStockUnits = window.products.reduce((acc, p) => acc + (parseInt(p.stock) || 1), 0);
             const topInventoryCountEl = document.getElementById('topInventoryCount');
             if (topInventoryCountEl) {
                 topInventoryCountEl.textContent = totalStockUnits;
             }
+
             let filtered = window.products.filter(p => {
                 const matchesCat = currentCategory === 'Todos' || p.category === currentCategory;
                 const matchesSearch = p.name.toLowerCase().includes(searchVal) || p.desc.toLowerCase().includes(searchVal);
@@ -445,28 +570,28 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 document.getElementById('emptyState').classList.add('hidden');
             }
 
-           filtered.forEach(p => {
-              const stockCount = p.stock !== undefined ? p.stock : 1;
-              const stockBadge = stockCount > 0 
-                  ? `<span class="text-[10px] bg-gold-950/80 text-gold-300 border border-gold-500/30 px-2 py-0.5 rounded-full"><i class="fa-solid fa-box mr-1"></i>Disponibles: <strong>${stockCount}</strong></span>`
-                  : `<span class="text-[10px] bg-red-950/80 text-red-400 border border-red-500/30 px-2 py-0.5 rounded-full">Agotado</span>`;
-
-              const waMessage = encodeURIComponent(`Hola, me interesa adquirir la fragancia "${p.name}" (Unidades disponibles: ${stockCount}) por $${Number(p.price).toLocaleString('es-CO')}. ¿Está disponible?`);
-               const card = document.createElement('div');
+            filtered.forEach(p => {
+                const stockCount = p.stock !== undefined ? p.stock : 1;
+                const waMessage = encodeURIComponent(`🎄 ¡Hola! Me interesa regalar la fragancia navideña "${p.name}" (Disponibles: ${stockCount}) por $${Number(p.price).toLocaleString('es-CO')}. ¿Está disponible para entrega?`);
+                
+                const card = document.createElement('div');
                 card.className = 'bg-cardBg border border-gold-900/30 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_10px_30px_rgba(197,142,43,0.15)] hover:border-gold-500/60 group';
                 card.innerHTML = `
                     <div>
                         <div class="w-full h-60 bg-black/40 rounded-xl mb-3 flex items-center justify-center overflow-hidden p-2 border border-gold-900/10 relative">
                             <img src="${p.image}" alt="${p.name}" class="max-h-full max-w-full object-contain transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x400/13131a/c58e2b?text=Perfume'">
+                            <span class="absolute top-2 right-2 bg-red-900/80 text-red-200 text-[10px] px-2 py-0.5 rounded-full border border-red-500/40 flex items-center space-x-1">
+                                <i class="fa-solid fa-gift"></i><span>Regalo Ideal</span>
+                            </span>
                         </div>
                         <span class="text-[10px] text-gold-400 uppercase tracking-widest">${p.category}</span>
                         <h3 class="text-lg font-serif text-white mt-1">${p.name}</h3>
                         <p class="text-gray-400 text-xs mt-1 line-clamp-2">${p.desc}</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-gold-900/20 flex items-center justify-between">
-                       <span class="text-white font-serif text-base">$${Number(p.price).toLocaleString('es-CO')}</span>
+                        <span class="text-white font-serif text-base">$${Number(p.price).toLocaleString('es-CO')}</span>
                         <a href="https://wa.me/573217088014?text=${waMessage}" target="_blank" class="bg-[#25d366]/20 text-[#25d366] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1">
-                            <i class="fa-brands fa-whatsapp"></i><span>Pedir</span>
+                            <i class="fa-brands fa-whatsapp"></i><span>Pedir Regalo</span>
                         </a>
                     </div>
                 `;
@@ -476,7 +601,7 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
             renderAdminList();
         }
 
-     function renderAdminList() {
+        function renderAdminList() {
             const adminList = document.getElementById('adminProductList');
             if (!adminList) return;
             adminList.innerHTML = '';
@@ -488,7 +613,7 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 row.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <div class="w-12 h-12 bg-black/40 rounded-lg flex items-center justify-center overflow-hidden p-1 flex-shrink-0 border border-gold-900/20">
-                            <img src="${p.image}" id="preview-img-${p.id}" class="max-h-full max-w-full object-contain">
+                            <img src="${p.image}" class="max-h-full max-w-full object-contain">
                         </div>
                         <div class="w-full">
                             <label class="block text-[9px] text-gray-400">Nombre del Perfume</label>
@@ -535,7 +660,7 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 adminList.appendChild(row);
             });
         }
-        // Función auxiliar para comprimir imágenes grandes de móviles antes de subirlas
+
         function compressImage(file, maxWidth = 600, quality = 0.7) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -580,7 +705,6 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 let imageUrl = 'https://placehold.co/400x400/13131a/c58e2b?text=Perfume';
 
                 if (fileInput.files && fileInput.files[0]) {
-                    // Comprimimos la foto del móvil para que no pese de más
                     imageUrl = await compressImage(fileInput.files[0]);
                 }
 
@@ -594,11 +718,11 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                     createdAt: Date.now()
                 });
 
-                alert("¡Perfume publicado en vivo en la nube con éxito!");
+                alert("¡Perfume navideño publicado en vivo en la nube con éxito!");
                 e.target.reset();
             } catch (error) {
                 console.error("Error al guardar:", error);
-                alert("Hubo un error al guardar. Es posible que la imagen aún sea muy pesada, intenta con otra foto.");
+                alert("Hubo un error al guardar. Intenta con otra foto.");
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Guardar Perfume en la Nube";
@@ -610,7 +734,8 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 await window.deleteDoc(window.doc(window.db, "perfumes", id));
             }
         }
-       async function updateProduct(id) {
+
+        async function updateProduct(id) {
             const updateBtn = document.getElementById(`update-btn-${id}`);
             updateBtn.disabled = true;
             updateBtn.textContent = "Actualizando en la nube...";
@@ -633,11 +758,9 @@ document.addEventListener('DOMContentLoaded', initBackgroundSlider);
                 const { updateDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
                 const productRef = doc(window.db, "perfumes", id);
                 
-                // Buscar el producto actual para conservar su imagen si no se selecciona una nueva
                 const currentProduct = window.products.find(p => p.id === id);
                 let imageUrl = currentProduct ? currentProduct.image : '';
 
-                // Si el usuario subió una foto nueva para reemplazar la anterior, la comprimimos
                 if (fileInput.files && fileInput.files[0]) {
                     imageUrl = await compressImage(fileInput.files[0]);
                 }
