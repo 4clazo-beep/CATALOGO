@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BRAMY PARFUMS - Edición Especial Navideña</title>
+    <title>BRAMY PARFUMS - Gala Navideña 2026</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -13,6 +13,7 @@
                 extend: {
                     colors: {
                         gold: {
+                            200: '#f5e1b5',
                             300: '#dfbd72',
                             400: '#d4a347',
                             500: '#c58e2b',
@@ -21,17 +22,19 @@
                             950: '#331e0e',
                         },
                         xmasRed: {
+                            500: '#ef4444',
                             600: '#b91c1c',
                             800: '#991b1b',
-                            950: '#450a0a',
+                            950: '#3a070b',
                         },
                         xmasGreen: {
+                            500: '#10b981',
                             600: '#059669',
                             800: '#065f46',
-                            950: '#022c22',
+                            950: '#03241c',
                         },
-                        darkBg: '#07090e',
-                        cardBg: '#10131c'
+                        darkBg: '#06080d',
+                        cardBg: '#0e121b'
                     },
                     fontFamily: {
                         serif: ['Playfair Display', 'serif'],
@@ -59,7 +62,6 @@
         onSnapshot 
       } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-      // Configuración de tu proyecto Firebase
       const firebaseConfig = {
         apiKey: "AIzaSyAPWmxhRSHjSjGYRLdNbsoZNJiQf0UfWfw",
         authDomain: "catalogo-a62b9.firebaseapp.com",
@@ -69,265 +71,541 @@
         appId: "1:475533436537:web:b1c4b258994a2cf20316a8"
       };
 
-      // Inicializar Firebase y Firestore
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
       const perfumesRef = collection(db, "perfumes");
 
-      // Asignar al objeto global window para que lo usen las demás funciones
       window.db = db;
       window.perfumesRef = perfumesRef;
       window.addDoc = addDoc;
       window.deleteDoc = deleteDoc;
       window.doc = doc;
 
-      // Escuchar cambios en tiempo real desde Firestore
-      const q = query(perfumesRef, orderBy("createdAt", "desc"));
-      onSnapshot(q, (snapshot) => {
-          const products = [];
-          snapshot.forEach((docSnap) => {
-              products.push({ id: docSnap.id, ...docSnap.data() });
+      try {
+          const q = query(perfumesRef, orderBy("createdAt", "desc"));
+          onSnapshot(q, (snapshot) => {
+              const products = [];
+              snapshot.forEach((docSnap) => {
+                  products.push({ id: docSnap.id, ...docSnap.data() });
+              });
+              window.products = products;
+              if (typeof window.renderProducts === 'function') {
+                  window.renderProducts();
+              }
+          }, (error) => {
+              console.error("Error al escuchar Firestore:", error);
+              const emptyEl = document.getElementById('emptyState');
+              if (emptyEl) {
+                  emptyEl.textContent = "Error de conexión con la base de datos. Verifica las reglas de Firebase.";
+                  emptyEl.classList.remove('hidden');
+              }
           });
-          window.products = products;
-          if (typeof window.renderProducts === 'function') {
-              window.renderProducts();
-          }
-      });
+      } catch (err) {
+          console.error("Error inicializando query:", err);
+      }
     </script>
-  
-    
-<!-- ESTILOS CSS PARA EL ÁRBOL DE NAVIDAD 3D -->
-<style>
-    @keyframes treeContainerFade {
-        0% { opacity: 0; transform: translateY(20px) scale(0.9); }
-        100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .xmas-tree-widget {
-        animation: treeContainerFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        background: linear-gradient(135deg, rgba(16, 19, 28, 0.95) 0%, rgba(2, 44, 34, 0.95) 100%);
-        border: 1px solid rgba(212, 163, 71, 0.4);
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), 0 0 20px rgba(5, 150, 105, 0.25);
-    }
-</style>
-<!-- ESTILOS Y ANIMACIÓN DEL WIDGET DE CUENTA REGRESIVA DE NOCHEBUENA -->
-<style>
-    @keyframes xmasCountdownPulse {
-        0%, 100% { border-color: rgba(212, 163, 71, 0.4); box-shadow: 0 0 15px rgba(212, 163, 71, 0.2); }
-        50% { border-color: rgba(239, 68, 68, 0.7); box-shadow: 0 0 25px rgba(239, 68, 68, 0.35); }
-    }
-    .xmas-countdown-card {
-        animation: xmasCountdownPulse 4s infinite ease-in-out;
-        background: linear-gradient(135deg, rgba(16, 19, 28, 0.95) 0%, rgba(20, 10, 15, 0.95) 100%);
-    }
-</style>
-    <!-- Estilos y Animaciones de Navidad Profesional -->
+
     <style>
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(2deg); }
+        /* Fondo festivo sutil con destellos */
+        body {
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(185, 28, 28, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(5, 150, 105, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(212, 163, 71, 0.1) 0%, transparent 50%);
         }
-        .xmas-float {
-            animation: floatSlow 4s ease-in-out infinite;
+
+        /* Guirnalda de luces navideñas */
+        .xmas-garland {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            height: 16px;
+            overflow: hidden;
+            pointer-events: none;
+            border-top: 1px solid rgba(212, 163, 71, 0.25);
         }
-        /* Resplandor navideño dorado y rojo */
-        .xmas-glow {
-            box-shadow: 0 0 25px rgba(212, 163, 71, 0.3);
+
+        .xmas-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            position: relative;
+            animation: bulbBlink 2.2s infinite ease-in-out;
         }
+
+        .xmas-bulb::before {
+            content: "";
+            position: absolute;
+            top: -3px;
+            left: 2px;
+            width: 4px;
+            height: 3px;
+            background: #785a28;
+            border-radius: 1px;
+        }
+
+        .bulb-gold { background: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.6); animation-delay: 0s; }
+        .bulb-red { background: #ef4444; box-shadow: 0 0 10px #ef4444, 0 0 20px rgba(239, 68, 68, 0.6); animation-delay: 0.7s; }
+        .bulb-green { background: #10b981; box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.6); animation-delay: 1.4s; }
+
+        @keyframes bulbBlink {
+            0%, 100% { opacity: 1; transform: scale(1.08); }
+            50% { opacity: 0.35; transform: scale(0.92); }
+        }
+
+        /* Logo BRAMY PARFUMS dorado + Nieve acumulada */
+        @keyframes goldShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .bramy-brand-title {
+            background: linear-gradient(120deg, #fff6d6 0%, #dfbd72 30%, #c58e2b 50%, #fff4c4 70%, #d4a347 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.2em;
+            animation: goldShimmer 6s linear infinite;
+            filter: drop-shadow(0 4px 16px rgba(212, 163, 71, 0.28));
+        }
+
+        .bramy-brand-subtitle {
+            letter-spacing: 0.34em;
+        }
+
+        .bramy-snow-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-top: 8px;
+        }
+
+        .bramy-snow-letter {
+            position: relative;
+            display: inline-block;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .bramy-snow-wrap:hover .bramy-snow-letter {
+            transform: translateY(-1px);
+        }
+
+        /* Nieve acumulada sobre el borde superior de cada letra */
+        .bramy-snow-letter::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: -1px;
+            right: -1px;
+            height: 6px;
+            background: linear-gradient(180deg, #ffffff 0%, #eef7ff 78%, rgba(219, 238, 255, 0.88) 100%);
+            border-radius: 999px 999px 4px 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 8px rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+        }
+
+        .bramy-snow-letter:nth-child(odd)::before {
+            height: 7px;
+            top: -5px;
+            border-radius: 10px 7px 3px 5px;
+        }
+
+        .bramy-snow-letter:nth-child(3n)::before {
+            height: 5px;
+            top: -3px;
+            left: 1px;
+            right: 0;
+        }
+
+        .bramy-snow-letter:nth-child(2)::after,
+        .bramy-snow-letter:nth-child(7)::after,
+        .bramy-snow-letter:nth-child(11)::after {
+            content: "";
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            width: 3px;
+            height: 5px;
+            background: #ffffff;
+            border-radius: 0 0 999px 999px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+        }
+
+        .bramy-snow-space {
+            display: inline-block;
+            width: 0.45em;
+        }
+
+        .bramy-snow-space::before,
+        .bramy-snow-space::after {
+            display: none;
+        }
+
+        /* Árbol 3D flotante */
+        @keyframes treeContainerFade {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .xmas-tree-widget {
+            animation: treeContainerFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            background: linear-gradient(135deg, rgba(16, 19, 28, 0.94) 0%, rgba(3, 36, 28, 0.94) 100%);
+            border: 1px solid rgba(212, 163, 71, 0.45);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 22px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Cuenta regresiva festiva */
+        @keyframes xmasCountdownPulse {
+            0%, 100% { border-color: rgba(212, 163, 71, 0.45); box-shadow: 0 0 18px rgba(212, 163, 71, 0.2); }
+            50% { border-color: rgba(239, 68, 68, 0.75); box-shadow: 0 0 28px rgba(239, 68, 68, 0.35); }
+        }
+        .xmas-countdown-card {
+            animation: xmasCountdownPulse 3.5s infinite ease-in-out;
+            background: linear-gradient(135deg, rgba(25, 12, 18, 0.92) 0%, rgba(12, 22, 20, 0.92) 100%);
+        }
+
+        /* Copos de nieve cayendo */
         @keyframes snowfall {
-            0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
-            20% { opacity: 0.8; }
-            100% { transform: translateY(105vh) translateX(20px); opacity: 0.2; }
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.75; }
+            100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
         }
         .snowflake {
             position: fixed;
             top: -10vh;
-            background: white;
-            border-radius: 50%;
+            color: #ffffff;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
             pointer-events: none;
-            z-index: 20;
+            z-index: 25;
+            user-select: none;
             animation: snowfall linear infinite;
         }
-        /* Luces de navidad parpadeantes */
-        @keyframes lightGlow {
-            0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 2px rgba(255,215,0,0.5)); }
-            50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255,215,0,0.9)); }
+
+        /* Trineo de Santa cruzando suavemente el fondo */
+        @keyframes sleighFly {
+            0% { transform: translateX(-25vw) translateY(10px) scale(0.9); opacity: 0; }
+            10% { opacity: 0.38; }
+            50% { transform: translateX(50vw) translateY(-12px) scale(1); opacity: 0.45; }
+            90% { opacity: 0.35; }
+            100% { transform: translateX(120vw) translateY(5px) scale(0.9); opacity: 0; }
         }
-        .xmas-light-pulse {
-            animation: lightGlow 2s infinite;
+        .santa-sleigh-sky {
+            position: fixed;
+            top: 15%;
+            left: 0;
+            z-index: 5;
+            pointer-events: none;
+            animation: sleighFly 34s linear infinite;
+        }
+
+        /* Tarjetas de perfume con detalle de regalo navideño */
+        .perfume-xmas-card {
+            background: linear-gradient(160deg, rgba(16, 20, 31, 0.95) 0%, rgba(22, 14, 20, 0.92) 100%);
+            position: relative;
+        }
+        .perfume-xmas-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(212, 163, 71, 0.45), rgba(185, 28, 28, 0.25), rgba(16, 185, 129, 0.35));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
         }
     </style>
 </head>
 
 <body class="bg-darkBg text-gray-100 min-h-screen flex flex-col selection:bg-gold-500 selection:text-black relative overflow-x-hidden">
 
-<!-- Contenedor de Nieve Animada en Pantalla -->
+<!-- Nieve Animada en Pantalla -->
 <div id="snow-container" class="fixed inset-0 pointer-events-none z-20"></div>
-<!-- CONTENEDOR FLOTANTE DEL ÁRBOL NAVIDEÑO (ESQUINA INFERIOR IZQUIERDA) -->
-<div class="fixed bottom-6 left-6 z-40 flex items-center space-x-3.5 xmas-tree-widget px-4 py-3 rounded-2xl backdrop-blur-xl pointer-events-auto">
-    <div class="relative w-16 h-20 flex items-center justify-center flex-shrink-0">
+
+<!-- Silueta mágica del Trineo de Santa cruzando el cielo nocturno -->
+<div class="santa-sleigh-sky text-gold-300/60 flex items-center space-x-2 text-xs sm:text-sm drop-shadow-[0_0_10px_rgba(212,163,71,0.5)]">
+    <i class="fa-solid fa-sleigh"></i>
+    <i class="fa-solid fa-sparkles text-[10px]"></i>
+    <span class="font-serif italic tracking-widest text-[11px]">Feliz Navidad</span>
+</div>
+
+<!-- CONTENEDOR FLOTANTE DEL ÁRBOL NAVIDEÑO 3D -->
+<div class="fixed bottom-5 left-5 z-40 flex items-center space-x-3 xmas-tree-widget px-3.5 py-2.5 rounded-2xl backdrop-blur-xl pointer-events-auto">
+    <div class="relative w-14 h-16 sm:w-16 sm:h-20 flex items-center justify-center flex-shrink-0">
         <canvas id="xmasTreeCanvas" width="64" height="80"></canvas>
     </div>
     <div class="flex flex-col text-left pr-1">
         <div class="flex items-center space-x-1.5">
             <span class="text-[9px] uppercase tracking-widest text-emerald-400 font-bold leading-none">Espíritu Festivo</span>
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-gold-400 animate-ping"></span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
         </div>
         <span class="text-white text-xs font-serif font-bold mt-1">Navidad BRAMY</span>
-        <span class="text-[10px] text-gold-300 font-sans mt-0.5">Aromas de Elegancia</span>
+        <span class="text-[10px] text-gold-300 font-sans mt-0.5">Regala Alta Perfumería</span>
     </div>
 </div>
 
-<!-- Fondo Dinámico con Desvanecimiento de Perfumes Reales -->
+<!-- BOTÓN FLOTANTE DE VILLANCICO AMBIENTAL -->
+<button id="xmasMusicBtn" onclick="toggleXmasMusic()" title="Activar melodía navideña" class="fixed bottom-5 right-5 z-40 bg-gradient-to-br from-xmasRed-800 via-xmasRed-950 to-darkBg border border-gold-400/50 text-gold-300 hover:text-white px-4 py-3 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.7)] flex items-center space-x-2.5 backdrop-blur-xl transition-all hover:scale-105">
+    <i id="xmasMusicIcon" class="fa-solid fa-bell text-gold-400 animate-bounce"></i>
+    <div class="text-left">
+        <span class="block text-[9px] uppercase tracking-widest text-red-300 font-bold leading-none">Ambiente</span>
+        <span id="xmasMusicLabel" class="text-xs font-serif text-white">Música Navidad</span>
+    </div>
+</button>
+
+<!-- Fondo Dinámico con Desvanecimiento -->
 <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
-    <div id="bgSlide1" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-100 filter brightness-[0.22] contrast-[1.1] scale-105"></div>
-    <div id="bgSlide2" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-0 filter brightness-[0.22] contrast-[1.1] scale-105"></div>
-    <!-- Capa de degradado oscuro superior para legibilidad óptima de textos -->
-    <div class="absolute inset-0 bg-gradient-to-b from-darkBg/80 via-darkBg/60 to-darkBg"></div>
+    <div id="bgSlide1" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-100 filter brightness-[0.2] contrast-[1.15] scale-105"></div>
+    <div id="bgSlide2" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out opacity-0 filter brightness-[0.2] contrast-[1.15] scale-105"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-darkBg/85 via-darkBg/65 to-darkBg"></div>
 </div>
-    <!-- Header / Navegación -->
-    <header class="sticky top-0 z-40 backdrop-blur-md bg-darkBg/80 border-b border-gold-900/30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Tocar el Logo activa la clave de administrador 1106 -->
-            <div onclick="promptAdminAccess()" class="flex items-center space-x-3 cursor-pointer group" title="Acceso Administrador">
-                <div class="w-10 h-10 rounded-full border border-gold-500/50 flex items-center justify-center bg-gold-950/30 text-gold-400 group-hover:border-gold-400 shadow-[0_0_15px_rgba(197,142,43,0.2)] relative">
+
+<!-- Cinta Superior Festiva -->
+<div class="bg-gradient-to-r from-xmasRed-950 via-gold-950 to-xmasGreen-950 border-b border-gold-500/30 py-1.5 px-4 text-center text-[11px] sm:text-xs text-gold-200 tracking-wider font-medium relative z-40">
+    <span class="inline-flex items-center justify-center gap-2 flex-wrap">
+        <i class="fa-solid fa-holly-berry text-red-400"></i>
+        <span>EDICIÓN ESPECIAL DE NAVIDAD 2026 — FRAGANCIAS LISTAS PARA REGALAR</span>
+        <i class="fa-solid fa-gift text-emerald-400"></i>
+    </span>
+</div>
+
+<!-- Header / Navegación Elegante y Centrada -->
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-darkBg/85 border-b border-gold-900/40 shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[5.75rem] py-2 grid grid-cols-3 items-center gap-2">
+        
+        <!-- Columna Izquierda: Acceso Administrador -->
+        <div class="flex items-center justify-start space-x-2 sm:space-x-3">
+            <div onclick="promptAdminAccess()" class="flex items-center space-x-2.5 cursor-pointer group" title="Acceso Administrador">
+                <div class="w-10 h-10 rounded-full border border-gold-400/60 flex items-center justify-center bg-gradient-to-br from-xmasGreen-950 to-xmasRed-950 text-gold-400 group-hover:border-gold-300 group-hover:scale-105 transition-all shadow-[0_0_18px_rgba(197,142,43,0.28)] relative flex-shrink-0">
                     <i class="fa-solid fa-tree text-emerald-400 text-sm"></i>
-                    <i class="fa-solid fa-hat-wizard absolute -top-1 -right-1 text-[10px] text-red-500"></i>
+                    <i class="fa-solid fa-hat-wizard absolute -top-1.5 -right-1 text-[11px] text-red-500 drop-shadow"></i>
                 </div>
-                <div>
-                    <span class="text-xs uppercase tracking-[0.25em] text-gold-400 block font-semibold">NAVIDAD 2026</span>
-                    <h1 class="text-xl sm:text-2xl font-serif tracking-wider text-white group-hover:text-gold-300">BRAMY PARFUMS</h1>
-                </div>
-            </div>
-
-            <!-- Contador en la parte superior -->
-            <div class="flex items-center space-x-2.5 bg-gold-950/60 border border-gold-500/40 px-3.5 py-1.5 rounded-xl text-gold-300 shadow-md">
-                <i class="fa-solid fa-boxes-stacked text-gold-400 text-sm"></i>
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] uppercase tracking-wider text-gold-400 font-semibold leading-none">INVENTARIO NAVIDEÑO</span>
-                    <strong id="topInventoryCount" class="text-white text-sm font-serif font-bold mt-0.5">0</strong>
+                <div class="hidden md:flex flex-col">
+                    <span class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">Gestión</span>
+                    <span class="text-[11px] text-gray-400 group-hover:text-white transition-colors">Admin</span>
                 </div>
             </div>
 
-            <!-- Botón del Panel Admin Oculto -->
             <div id="adminBadge" class="hidden">
-                <button onclick="openModal('adminPanelModal')" class="bg-gradient-to-r from-gold-600 to-gold-500 text-black font-semibold text-xs px-4 py-2.5 rounded-full shadow-lg flex items-center space-x-2">
+                <button onclick="openModal('adminPanelModal')" class="bg-gradient-to-r from-gold-600 to-gold-400 text-black font-bold text-xs px-3.5 py-2 rounded-full shadow-lg flex items-center space-x-1.5 hover:brightness-110 transition">
                     <i class="fa-solid fa-lock-open"></i>
-                    <span>Panel de Control</span>
+                    <span class="hidden lg:inline">Panel</span>
                 </button>
             </div>
         </div>
-    </header>
 
-    <!-- Hero Section -->
-    <section class="relative py-12 text-center bg-gradient-to-b from-cardBg/40 to-darkBg border-b border-gold-900/20">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col items-center">
-            <div class="inline-flex items-center space-x-2 bg-red-950/40 border border-red-500/30 px-3.5 py-1 rounded-full text-red-300 text-xs font-semibold mb-3">
-                <i class="fa-solid fa-candy-cane"></i>
-                <span>Colección Navideña Limitada</span>
-                <i class="fa-solid fa-gift"></i>
-            </div>
-            <h2 class="text-3xl sm:text-5xl font-serif mb-4 text-white">Fragancias para Celebrar</h2>
-
-            <!-- WIDGET DE CUENTA REGRESIVA REUBICADO DEBAJO DEL TÍTULO -->
-            <div class="inline-flex items-center space-x-3.5 xmas-countdown-card border px-4 py-2.5 rounded-2xl backdrop-blur-xl shadow-xl mb-6">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-950/80 to-gold-950/80 border border-gold-400/50 flex items-center justify-center text-red-400 shadow-inner">
-                    <i class="fa-solid fa-hourglass-half text-sm animate-spin" style="animation-duration: 8s;"></i>
-                </div>
-                <div class="flex flex-col text-left">
-                    <span class="text-[8px] uppercase tracking-[0.2em] text-gold-400 font-bold leading-none">Cuenta Regresiva para Navidad</span>
-                    <div class="flex items-center space-x-1.5 mt-1 font-serif text-white font-bold text-xs">
-                        <span id="xmasDays">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">d</span>
-                        <span class="text-gold-500">:</span>
-                        <span id="xmasHours">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">h</span>
-                        <span class="text-gold-500">:</span>
-                        <span id="xmasMins">00</span><span class="text-[9px] text-gray-400 font-sans font-normal">m</span>
-                    </div>
-                </div>
-            </div>
-          
-            <!-- Mensaje Profesional de Alto Impacto con Frases Navideñas y de Perfumería -->
-            <div class="max-w-2xl mx-auto mb-6 px-6 py-4 rounded-2xl bg-gradient-to-r from-gold-950 via-cardBg to-gold-950 border-2 border-gold-400 shadow-[0_0_30px_rgba(212,163,71,0.35)] backdrop-blur-md relative overflow-hidden transition-all duration-1000">
-                <div class="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(212,163,71,0.15),transparent)] animate-pulse pointer-events-none"></div>
-                <div class="flex items-center justify-center space-x-3">
-                    <i class="fa-solid fa-star text-gold-400 text-base animate-bounce"></i>
-                    <p id="perfumeQuote" class="text-gold-200 font-serif font-medium italic text-sm sm:text-base tracking-wide text-center transition-opacity duration-700 ease-in-out opacity-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                        "El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable."
-                    </p>
-                    <i class="fa-solid fa-star text-gold-400 text-base animate-bounce"></i>
-                </div>
-            </div>
-
-            <!-- Buscador y Filtros -->
-            <div class="max-w-2xl mx-auto w-full flex flex-col sm:flex-row gap-2 bg-cardBg p-2 rounded-2xl border border-gold-900/40">
-                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Buscar fragancia navideña..." class="w-full bg-transparent px-4 py-2 text-sm text-gray-200 focus:outline-none">
-                <select id="sortBy" onchange="renderProducts()" class="bg-transparent px-4 py-2 text-sm text-gray-300 cursor-pointer">
-                    <option value="newest" class="bg-cardBg text-white">Más Recientes</option>
-                    <option value="price-asc" class="bg-cardBg text-white">Precio: Menor a Mayor</option>
-                    <option value="price-desc" class="bg-cardBg text-white">Precio: Mayor a Menor</option>
-                </select>
-            </div>
-        </div>
-    </section>
-
-    <!-- Categorías -->
-    <nav class="max-w-7xl mx-auto px-4 py-6">
-        <div class="flex space-x-2 overflow-x-auto" id="categoryTabs">
-            <button onclick="setCategory('Todos')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-gold-500 text-black" data-cat="Todos">Todos</button>
-            <button onclick="setCategory('Unisex')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-400 border border-gold-900/30" data-cat="Unisex">Unisex</button>
-            <button onclick="setCategory('Femenino')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-400 border border-gold-900/30" data-cat="Femenino">Femenino</button>
-            <button onclick="setCategory('Masculino')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-400 border border-gold-900/30" data-cat="Masculino">Masculino</button>
-        </div>
-    </nav>
-
-    <!-- Grilla de Productos -->
-    <main class="max-w-7xl mx-auto px-4 pb-20 flex-1 w-full">
-        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        <div id="emptyState" class="hidden text-center py-16 text-gray-500 text-sm">No hay fragancias disponibles en este momento.</div>
-    </main>
-
-    <!-- Modal Admin Oculto: Agregar y Eliminar Productos -->
-    <div id="adminPanelModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm hidden">
-        <div class="bg-cardBg border border-gold-900/50 rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onclick="closeModal('adminPanelModal')" class="absolute top-6 right-6 text-gray-400 hover:text-white">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-
-            <h3 class="text-2xl font-serif text-white mb-4">Administración del Catálogo Navideño</h3>
-
-            <!-- Formulario de Agregar -->
-            <form onsubmit="handleFormSubmit(event)" class="space-y-3 mb-8 bg-darkBg/60 p-4 rounded-2xl border border-gold-900/30">
-                <h4 class="text-sm font-semibold text-gold-400 uppercase tracking-wider">Añadir Nuevo Perfume</h4>
-                <input type="text" id="pName" required placeholder="Nombre del perfume" class="w-full bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
-                <div class="grid grid-cols-3 gap-2">
-                    <select id="pCategory" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
-                        <option value="Femenino">Femenino</option>
-                        <option value="Masculino">Masculino</option>
-                        <option value="Unisex">Unisex</option>
-                    </select>
-                    <input type="number" id="pPrice" step="0.01" min="0" required placeholder="Precio ($)" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
-                    <input type="number" id="pStock" min="0" value="1" required placeholder="Unidades" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200" title="Unidades disponibles">
-                </div>
-
-                <div>
-                    <label class="block text-xs text-gray-400 mb-1">Imagen desde el dispositivo:</label>
-                    <input type="file" id="pImageFile" accept="image/*" class="w-full text-xs text-gray-400 border border-gold-900/40 rounded-xl p-2 bg-darkBg">
-                </div>
-
-                <textarea id="pDesc" rows="2" required placeholder="Descripción y notas olfativas..." class="w-full bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200 resize-none"></textarea>
+        <!-- Columna Central: Marca Centrada, Elegante y con Nieve Acumulada -->
+        <div onclick="promptAdminAccess()" class="flex flex-col items-center justify-center text-center cursor-pointer select-none group">
+            <div class="flex items-center space-x-1.5 text-[9px] sm:text-[10px] uppercase text-red-300 font-bold bramy-brand-subtitle">
                 
-                <button type="submit" id="submitBtn" class="w-full bg-gold-500 text-black font-semibold py-2.5 rounded-xl text-sm">
-                    Guardar Perfume en la Nube
-                </button>
-            </form>
+                <span class="text-gold-300">NAVIDAD 2026</span>
+               
+            </div>
+            <h1 id="bramySnowLogo" aria-label="BRAMY PARFUMS" class="text-sm sm:text-2xl md:text-3xl font-serif font-bold uppercase bramy-brand-title mt-0.5 whitespace-nowrap bramy-snow-wrap">
+                BRAMY PARFUMS
+            </h1>
+            <div class="w-16 sm:w-28 h-[1.5px] bg-gradient-to-r from-red-500/60 via-gold-400 to-emerald-500/60 mt-1.5 rounded-full group-hover:w-24 sm:group-hover:w-36 transition-all duration-500"></div>
+        </div>
 
-            <!-- Lista de Eliminación -->
-            <h4 class="text-sm font-semibold text-red-400 uppercase tracking-wider mb-2">Eliminar Artículos Existentes</h4>
-            <div id="adminProductList" class="space-y-2"></div>
+        <!-- Columna Derecha: Inventario -->
+        <div class="flex items-center justify-end">
+            <div class="flex items-center space-x-2 sm:space-x-2.5 bg-gradient-to-br from-gold-950/80 to-xmasRed-950/60 border border-gold-400/50 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-gold-300 shadow-md">
+                <i class="fa-solid fa-gifts text-gold-400 text-xs sm:text-sm"></i>
+                <div class="flex flex-col text-left">
+                    <span class="text-[8px] sm:text-[9px] uppercase tracking-wider text-gold-300 font-bold leading-none">EN STOCK</span>
+                    <strong id="topInventoryCount" class="text-white text-xs sm:text-sm font-serif font-bold mt-0.5">0</strong>
+                </div>
+            </div>
         </div>
     </div>
 
-<!-- SCRIPT DE TIMING EN TIEMPO REAL -->
+    <!-- Guirnalda de Luces Navideñas bajo el Header -->
+    <div id="xmasGarland" class="xmas-garland bg-darkBg/60"></div>
+</header>
+
+<!-- Hero Section -->
+<section class="relative py-12 sm:py-14 text-center bg-gradient-to-b from-xmasRed-950/20 via-cardBg/40 to-darkBg border-b border-gold-900/30">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col items-center">
+        
+        <div class="inline-flex items-center space-x-2.5 bg-gradient-to-r from-xmasRed-950/80 via-red-900/50 to-xmasGreen-950/80 border border-gold-400/40 px-4 py-1.5 rounded-full text-gold-200 text-xs font-semibold mb-4 shadow-[0_0_20px_rgba(185,28,28,0.25)]">
+            <i class="fa-solid fa-candy-cane text-red-400"></i>
+            <span>Colección Navideña Exclusiva</span>
+            <i class="fa-solid fa-star text-gold-400"></i>
+        </div>
+
+        <h2 class="text-3xl sm:text-5xl font-serif mb-3 text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
+            Aromas que Iluminan esta <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-gold-300 to-emerald-400">Navidad</span>
+        </h2>
+        <p class="text-gray-300 text-xs sm:text-sm max-w-xl mb-6">
+            Sorprende a quien más quieres con una fragancia inolvidable. Elige tu esencia favorita y pídela directo por WhatsApp con atención personalizada.
+        </p>
+
+        <!-- WIDGET DE CUENTA REGRESIVA A NOCHEBUENA -->
+        <div class="inline-flex items-center space-x-4 xmas-countdown-card border px-5 py-3 rounded-2xl backdrop-blur-xl shadow-2xl mb-7">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700/40 to-gold-600/30 border border-gold-400/50 flex items-center justify-center text-gold-300 shadow-inner">
+                <i class="fa-solid fa-sleigh text-base"></i>
+            </div>
+            <div class="flex flex-col text-left">
+                <span class="text-[9px] uppercase tracking-[0.22em] text-gold-400 font-bold leading-none">Faltan para Nochebuena</span>
+                <div class="flex items-center space-x-2 mt-1.5 font-serif text-white font-bold text-sm sm:text-base">
+                    <div class="bg-black/40 px-2 py-0.5 rounded border border-gold-500/20"><span id="xmasDays">00</span><span class="text-[10px] text-gold-300 font-sans font-normal ml-0.5">d</span></div>
+                    <span class="text-red-400">:</span>
+                    <div class="bg-black/40 px-2 py-0.5 rounded border border-gold-500/20"><span id="xmasHours">00</span><span class="text-[10px] text-gold-300 font-sans font-normal ml-0.5">h</span></div>
+                    <span class="text-red-400">:</span>
+                    <div class="bg-black/40 px-2 py-0.5 rounded border border-gold-500/20"><span id="xmasMins">00</span><span class="text-[10px] text-gold-300 font-sans font-normal ml-0.5">m</span></div>
+                    <span class="text-red-400">:</span>
+                    <div class="bg-black/40 px-2 py-0.5 rounded border border-gold-500/20"><span id="xmasSecs" class="text-emerald-400">00</span><span class="text-[10px] text-gold-300 font-sans font-normal ml-0.5">s</span></div>
+                </div>
+            </div>
+        </div>
+      
+        <!-- Frase Navideña Rotativa -->
+        <div class="max-w-2xl mx-auto mb-7 px-6 py-4 rounded-2xl bg-gradient-to-r from-xmasRed-950/70 via-cardBg/95 to-xmasGreen-950/70 border border-gold-400/60 shadow-[0_0_30px_rgba(212,163,71,0.25)] backdrop-blur-md relative overflow-hidden">
+            <div class="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(212,163,71,0.14),transparent)] animate-pulse pointer-events-none"></div>
+            <div class="flex items-center justify-center space-x-3">
+                <i class="fa-solid fa-star text-gold-400 text-sm sm:text-base animate-bounce"></i>
+                <p id="perfumeQuote" class="text-gold-200 font-serif font-medium italic text-sm sm:text-base tracking-wide text-center transition-opacity duration-700 ease-in-out opacity-100">
+                    «El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable.»
+                </p>
+                <i class="fa-solid fa-star text-gold-400 text-sm sm:text-base animate-bounce"></i>
+            </div>
+        </div>
+
+        <!-- Buscador y Filtros -->
+        <div class="max-w-2xl mx-auto w-full flex flex-col sm:flex-row gap-2 bg-cardBg/90 p-2 rounded-2xl border border-gold-500/35 shadow-xl">
+            <div class="flex items-center flex-1 px-3">
+                <i class="fa-solid fa-magnifying-glass text-gold-400 text-xs mr-2"></i>
+                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Buscar tu regalo perfecto..." class="w-full bg-transparent py-2 text-sm text-gray-100 placeholder-gray-400 focus:outline-none">
+            </div>
+            <select id="sortBy" onchange="renderProducts()" class="bg-darkBg/80 border border-gold-900/40 rounded-xl px-4 py-2 text-sm text-gold-200 cursor-pointer focus:outline-none">
+                <option value="newest" class="bg-cardBg text-white">Más Recientes</option>
+                <option value="price-asc" class="bg-cardBg text-white">Precio: Menor a Mayor</option>
+                <option value="price-desc" class="bg-cardBg text-white">Precio: Mayor a Menor</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- Categorías -->
+<nav class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex flex-wrap justify-center gap-2" id="categoryTabs">
+        <button onclick="setCategory('Todos')" class="category-btn px-5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-gold-500 to-gold-400 text-black shadow-md" data-cat="Todos">🎄 Todos</button>
+        <button onclick="setCategory('Unisex')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-300 border border-gold-900/40 hover:border-gold-400/50" data-cat="Unisex">✨ Unisex</button>
+        <button onclick="setCategory('Femenino')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-300 border border-gold-900/40 hover:border-gold-400/50" data-cat="Femenino">🎁 Femenino</button>
+        <button onclick="setCategory('Masculino')" class="category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-300 border border-gold-900/40 hover:border-gold-400/50" data-cat="Masculino">❄️ Masculino</button>
+    </div>
+</nav>
+
+<!-- Grilla de Productos -->
+<main class="max-w-7xl mx-auto px-4 pb-24 flex-1 w-full">
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div id="emptyState" class="hidden text-center py-16 text-gray-400 text-sm bg-cardBg/50 rounded-3xl border border-gold-900/30 p-8">
+        <i class="fa-solid fa-sleigh text-3xl text-gold-400 mb-3 block"></i>
+        No hay fragancias disponibles con ese filtro en este momento.
+    </div>
+</main>
+
+<!-- Footer Navideño -->
+<footer class="border-t border-gold-900/30 bg-darkBg/95 py-8 px-4 text-center text-xs text-gray-400">
+    <div class="max-w-4xl mx-auto flex flex-col items-center space-y-2">
+        <div class="flex items-center space-x-2 text-gold-400 text-sm">
+            <i class="fa-solid fa-tree text-emerald-400"></i>
+            <span class="font-serif tracking-[0.25em] font-bold text-gold-300">BRAMY PARFUMS</span>
+            <i class="fa-solid fa-gift text-red-400"></i>
+        </div>
+        <p class="text-gray-400">Fragancias 100% seleccionadas para celebrar los momentos más especiales de esta Navidad.</p>
+        <p class="text-[11px] text-gray-500 pt-1">© 2026 BRAMY PARFUMS • Edición Especial Navideña</p>
+    </div>
+</footer>
+
+<!-- Modal Admin Oculto: Agregar, Editar y Eliminar Productos -->
+<div id="adminPanelModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm hidden">
+    <div class="bg-cardBg border border-gold-500/40 rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <button onclick="closeModal('adminPanelModal')" class="absolute top-6 right-6 text-gray-400 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+
+        <h3 class="text-2xl font-serif text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-tree text-emerald-400"></i>
+            <span>Administración Catálogo Navideño</span>
+        </h3>
+
+        <!-- Formulario de Agregar -->
+        <form onsubmit="handleFormSubmit(event)" class="space-y-3 mb-8 bg-darkBg/70 p-4 rounded-2xl border border-gold-900/40">
+            <h4 class="text-sm font-semibold text-gold-400 uppercase tracking-wider">Añadir Nuevo Perfume</h4>
+            <input type="text" id="pName" required placeholder="Nombre del perfume" class="w-full bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
+            <div class="grid grid-cols-3 gap-2">
+                <select id="pCategory" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
+                    <option value="Femenino">Femenino</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Unisex">Unisex</option>
+                </select>
+                <input type="number" id="pPrice" step="0.01" min="0" required placeholder="Precio ($)" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200">
+                <input type="number" id="pStock" min="0" value="1" required placeholder="Unidades" class="bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200" title="Unidades disponibles">
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-400 mb-1">Imagen desde el dispositivo:</label>
+                <input type="file" id="pImageFile" accept="image/*" class="w-full text-xs text-gray-400 border border-gold-900/40 rounded-xl p-2 bg-darkBg">
+            </div>
+
+            <textarea id="pDesc" rows="2" required placeholder="Descripción y notas olfativas..." class="w-full bg-darkBg border border-gold-900/40 rounded-xl px-3 py-2 text-sm text-gray-200 resize-none"></textarea>
+            
+            <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-gold-600 to-gold-400 text-black font-bold py-2.5 rounded-xl text-sm hover:brightness-110 transition">
+                Guardar Perfume en la Nube
+            </button>
+        </form>
+
+        <h4 class="text-sm font-semibold text-red-400 uppercase tracking-wider mb-2">Editar o Eliminar Artículos Existentes</h4>
+        <div id="adminProductList" class="space-y-3"></div>
+    </div>
+</div>
+
+<!-- SCRIPTS DE FUNCIONALIDAD -->
 <script>
+    // 1. Nieve acumulada sobre cada letra del logo BRAMY PARFUMS
+    function initBramyLetterSnow() {
+        const logoEl = document.getElementById('bramySnowLogo');
+        if (!logoEl || logoEl.dataset.snowReady === 'true') return;
+
+        const text = logoEl.textContent.trim();
+        logoEl.textContent = '';
+
+        for (const char of text) {
+            if (char === ' ') {
+                const spaceSpan = document.createElement('span');
+                spaceSpan.className = 'bramy-snow-space';
+                spaceSpan.setAttribute('aria-hidden', 'true');
+                logoEl.appendChild(spaceSpan);
+            } else {
+                const letterSpan = document.createElement('span');
+                letterSpan.className = 'bramy-snow-letter';
+                letterSpan.textContent = char;
+                logoEl.appendChild(letterSpan);
+            }
+        }
+        logoEl.dataset.snowReady = 'true';
+    }
+
+    // 2. Guirnalda de bombillos navideños
+    function initXmasGarland() {
+        const garland = document.getElementById('xmasGarland');
+        if (!garland) return;
+        const colors = ['bulb-gold', 'bulb-red', 'bulb-green'];
+        const count = window.innerWidth < 640 ? 18 : 38;
+        for (let i = 0; i < count; i++) {
+            const bulb = document.createElement('span');
+            bulb.className = `xmas-bulb ${colors[i % colors.length]}`;
+            garland.appendChild(bulb);
+        }
+    }
+
+    // 3. Cuenta regresiva en tiempo real (con segundos)
     function updateXmasCountdown() {
         const now = new Date();
         const currentYear = now.getFullYear();
@@ -339,42 +617,126 @@
         const days = Math.floor(diff / (1000 * 60 * 60 * 24));
         const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
         const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
 
         const dEl = document.getElementById('xmasDays');
         const hEl = document.getElementById('xmasHours');
         const mEl = document.getElementById('xmasMins');
+        const sEl = document.getElementById('xmasSecs');
 
-        if (dEl && hEl && mEl) {
+        if (dEl && hEl && mEl && sEl) {
             dEl.textContent = String(days).padStart(2, '0');
             hEl.textContent = String(hours).padStart(2, '0');
             mEl.textContent = String(mins).padStart(2, '0');
+            sEl.textContent = String(secs).padStart(2, '0');
         }
     }
+
+    // 4. Copos de nieve variados cayendo
+    function initSnowfall() {
+        const snowContainer = document.getElementById('snow-container');
+        if (!snowContainer) return;
+        const glyphs = ['❄', '❅', '•', '✦'];
+        const numberOfFlakes = 42;
+        for (let i = 0; i < numberOfFlakes; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            const isGlyph = i % 3 === 0;
+            flake.textContent = isGlyph ? glyphs[i % glyphs.length] : '•';
+            flake.style.fontSize = isGlyph ? (Math.random() * 10 + 9) + 'px' : (Math.random() * 8 + 6) + 'px';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.opacity = (Math.random() * 0.5 + 0.35).toFixed(2);
+            flake.style.animationDuration = (Math.random() * 9 + 6) + 's';
+            flake.style.animationDelay = (Math.random() * 6) + 's';
+            snowContainer.appendChild(flake);
+        }
+    }
+
+    // 5. Melodía ambiental navideña tipo cajita musical ("Noche de Paz" suave)
+    let xmasAudioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+
+    function toggleXmasMusic() {
+        const btn = document.getElementById('xmasMusicBtn');
+        const label = document.getElementById('xmasMusicLabel');
+        const icon = document.getElementById('xmasMusicIcon');
+
+        if (!isMusicPlaying) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!xmasAudioCtx) xmasAudioCtx = new AudioContext();
+            if (xmasAudioCtx.state === 'suspended') xmasAudioCtx.resume();
+
+            // Notas de "Noche de Paz" (Frecuencias en Hz)
+            const notes = [
+                { f: 392.00, d: 0.6 }, { f: 440.00, d: 0.25 }, { f: 392.00, d: 0.4 }, { f: 329.63, d: 1.0 },
+                { f: 392.00, d: 0.6 }, { f: 440.00, d: 0.25 }, { f: 392.00, d: 0.4 }, { f: 329.63, d: 1.0 },
+                { f: 587.33, d: 0.7 }, { f: 587.33, d: 0.35 }, { f: 493.88, d: 1.0 },
+                { f: 523.25, d: 0.7 }, { f: 523.25, d: 0.35 }, { f: 392.00, d: 1.0 }
+            ];
+            let step = 0;
+
+            const playNextNote = () => {
+                if (!isMusicPlaying) return;
+                const note = notes[step % notes.length];
+                const osc = xmasAudioCtx.createOscillator();
+                const gain = xmasAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(note.f, xmasAudioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.001, xmasAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.035, xmasAudioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.0001, xmasAudioCtx.currentTime + note.d + 0.3);
+
+                osc.connect(gain);
+                gain.connect(xmasAudioCtx.destination);
+                osc.start();
+                osc.stop(xmasAudioCtx.currentTime + note.d + 0.35);
+                step++;
+            };
+
+            isMusicPlaying = true;
+            playNextNote();
+            musicInterval = setInterval(playNextNote, 750);
+            label.textContent = "Sonando...";
+            icon.className = "fa-solid fa-volume-high text-emerald-400";
+            btn.classList.add('border-emerald-400');
+        } else {
+            isMusicPlaying = false;
+            clearInterval(musicInterval);
+            label.textContent = "Música Navidad";
+            icon.className = "fa-solid fa-bell text-gold-400 animate-bounce";
+            btn.classList.remove('border-emerald-400');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        initBramyLetterSnow();
+        initXmasGarland();
+        initSnowfall();
         updateXmasCountdown();
-        setInterval(updateXmasCountdown, 30000);
+        setInterval(updateXmasCountdown, 1000);
     });
 </script>
 
-<!-- SCRIPT CANVAS ANIMACIÓN 3D DEL ÁRBOL -->
+<!-- CANVAS ÁRBOL DE NAVIDAD 3D -->
 <script>
 (function() {
     const canvas = document.getElementById('xmasTreeCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     
-    const particleCount = 70;
+    const particleCount = 75;
     const particles = [];
     let angle = 0;
 
     for (let i = 0; i < particleCount; i++) {
         const progress = i / particleCount;
         particles.push({
-            y: 12 + progress * 58,
+            y: 13 + progress * 58,
             radius: progress * 24,
-            speed: 0.02 + Math.random() * 0.01,
             phase: Math.random() * Math.PI * 2,
-            color: i % 4 === 0 ? '#d4a347' : (i % 3 === 0 ? '#b91c1c' : '#10b981'),
+            color: i % 4 === 0 ? '#fbbf24' : (i % 3 === 0 ? '#ef4444' : '#10b981'),
             size: 1.5 + Math.random() * 1.5
         });
     }
@@ -382,12 +744,13 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        // Estrella superior brillante
         ctx.save();
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#fde047';
         ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 12;
         ctx.beginPath();
-        ctx.arc(32, 10, 3.5, 0, Math.PI * 2);
+        ctx.arc(32, 10, 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -396,7 +759,7 @@
             const x = 32 + Math.cos(currentAngle) * p.radius;
             const z = Math.sin(currentAngle); 
             const scale = 0.7 + (z + 1) * 0.3; 
-            const alpha = 0.4 + (z + 1) * 0.3;
+            const alpha = 0.45 + (z + 1) * 0.3;
 
             ctx.save();
             ctx.globalAlpha = alpha;
@@ -412,377 +775,366 @@
         angle += 0.03;
         requestAnimationFrame(draw);
     }
-
     draw();
 })();
 </script>
 
-    <!-- Scripts de Funcionalidad y Animación Navideña -->
-    <script>
-        function initSnowfall() {
-            const snowContainer = document.getElementById('snow-container');
-            if (!snowContainer) return;
-            const numberOfFlakes = 35;
+<!-- LÓGICA DE CATÁLOGO, FRASES, FONDOS Y FIREBASE -->
+<script>
+    const bgPerfumeImages = [
+        "https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1512389142bc-9d67e713c7fe?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1543255006-d6395b6f147f?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=1600&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1576633587382-13ddf37b1fcb?q=80&w=1600&auto=format&fit=crop"
+    ];
 
-            for (let i = 0; i < numberOfFlakes; i++) {
-                const flake = document.createElement('div');
-                flake.className = 'snowflake';
-                const size = Math.random() * 4 + 2 + 'px';
-                flake.style.width = size;
-                flake.style.height = size;
-                flake.style.left = Math.random() * 100 + 'vw';
-                flake.style.animationDuration = Math.random() * 8 + 5 + 's';
-                flake.style.animationDelay = Math.random() * 5 + 's';
-                snowContainer.appendChild(flake);
-            }
-        }
-        document.addEventListener('DOMContentLoaded', initSnowfall);
+    const perfumeQuotes = [
+        "«El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable.»",
+        "«El perfume anuncia la llegada de la magia navideña y deja su recuerdo cuando se va.»",
+        "«Llevar una fragancia exclusiva en estas fiestas es dejar una estela de distinción.»",
+        "«El perfume es la forma más intensa de la memoria; revive la alegría de cada Navidad.»",
+        "«Vístete con elegancia esta temporada; completa tu esencia con un aroma de gala.»",
+        "«Un perfume de lujo no cambia quién eres, revela lo extraordinario que hay en ti en Navidad.»",
+        "«El aroma es el idioma secreto de la celebración y la elegancia personal en Nochebuena.»"
+    ];
 
-        const bgPerfumeImages = [
-            "https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=1600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1512389142bc-9d67e713c7fe?q=80&w=1600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1543255006-d6395b6f147f?q=80&w=1600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=1600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1576633587382-13ddf37b1fcb?q=80&w=1600&auto=format&fit=crop"
-        ];
+    function initQuoteRotator() {
+        const quoteElement = document.getElementById('perfumeQuote');
+        if (!quoteElement) return;
+        quoteElement.textContent = perfumeQuotes[Math.floor(Math.random() * perfumeQuotes.length)];
+        setInterval(() => {
+            quoteElement.style.opacity = 0;
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
+                quoteElement.textContent = perfumeQuotes[randomIndex];
+                quoteElement.style.opacity = 1;
+            }, 700);
+        }, 12000);
+    }
 
-        const perfumeQuotes = [
-            "«El mejor regalo de navidad es envolver los recuerdos con un aroma inolvidable.»",
-            "«El perfume anuncia la llegada de la magia navideña y deja su recuerdo cuando se va.»",
-            "«Llevar una fragancia exclusiva en estas fiestas es dejar una estela de distinción.»",
-            "«El perfume es la forma más intensa de la memoria; revive la alegría de cada Navidad.»",
-            "«Vístete con elegancia esta temporada; completa tu esencia con un aroma de gala.»",
-            "«Un perfume de lujo no cambia quién eres, revela lo extraordinario que hay en ti en Navidad.»",
-            "«El aroma es el idioma secreto de la celebración y la elegancia personal en Nochebuena.»"
-        ];
+    let currentBgIndex = 0;
+    let activeSlide = 1;
 
-        function initQuoteRotator() {
-            const quoteElement = document.getElementById('perfumeQuote');
-            if (!quoteElement) return;
-            setRandomQuote(quoteElement);
-
-            setInterval(() => {
-                quoteElement.style.opacity = 0;
-                setTimeout(() => {
-                    const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
-                    quoteElement.textContent = perfumeQuotes[randomIndex];
-                    quoteElement.style.opacity = 1;
-                }, 700);
-            }, 15000);
-        }
-
-        function setRandomQuote(element) {
-            const randomIndex = Math.floor(Math.random() * perfumeQuotes.length);
-            element.textContent = perfumeQuotes[randomIndex];
-        }
-
-        document.addEventListener('DOMContentLoaded', initQuoteRotator);
-
-        let currentBgIndex = 0;
-        let activeSlide = 1;
-
-        function initBackgroundSlider() {
-            const slide1 = document.getElementById('bgSlide1');
-            const slide2 = document.getElementById('bgSlide2');
-            if (!slide1 || !slide2) return;
-
-            slide1.style.backgroundImage = `url('${bgPerfumeImages[0]}')`;
-
-            setInterval(() => {
-                currentBgIndex = (currentBgIndex + 1) % bgPerfumeImages.length;
-                const nextImageUrl = bgPerfumeImages[currentBgIndex];
-
-                if (activeSlide === 1) {
-                    slide2.style.backgroundImage = `url('${nextImageUrl}')`;
-                    slide2.classList.remove('opacity-0');
-                    slide2.classList.add('opacity-100');
-                    slide1.classList.remove('opacity-100');
-                    slide1.classList.add('opacity-0');
-                    activeSlide = 2;
-                } else {
-                    slide1.style.backgroundImage = `url('${nextImageUrl}')`;
-                    slide1.classList.remove('opacity-0');
-                    slide1.classList.add('opacity-100');
-                    slide2.classList.remove('opacity-100');
-                    slide2.classList.add('opacity-0');
-                    activeSlide = 1;
-                }
-            }, 5000);
-        }
-
-        document.addEventListener('DOMContentLoaded', initBackgroundSlider);
-
-        window.products = [];
-        let currentCategory = 'Todos';
-
-        function promptAdminAccess() {
-            const pin = prompt("Ingrese el PIN de Administrador:");
-            if (pin === "1106") {
-                document.getElementById('adminBadge').classList.remove('hidden');
-                openModal('adminPanelModal');
-                renderAdminList();
-            } else if (pin !== null) {
-                alert("PIN incorrecto.");
-            }
-        }
-
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-        function setCategory(cat) {
-            currentCategory = cat;
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.className = btn.dataset.cat === cat 
-                    ? 'category-btn px-5 py-2 rounded-full text-xs font-medium bg-gold-500 text-black'
-                    : 'category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-400 border border-gold-900/30';
-            });
-            renderProducts();
-        }
-
-        function renderProducts() {
-            const grid = document.getElementById('productGrid');
-            const searchVal = document.getElementById('searchInput').value.toLowerCase();
-            const sortBy = document.getElementById('sortBy').value;
-            
-            const totalStockUnits = window.products.reduce((acc, p) => acc + (parseInt(p.stock) || 1), 0);
-            const topInventoryCountEl = document.getElementById('topInventoryCount');
-            if (topInventoryCountEl) {
-                topInventoryCountEl.textContent = totalStockUnits;
-            }
-
-            let filtered = window.products.filter(p => {
-                const matchesCat = currentCategory === 'Todos' || p.category === currentCategory;
-                const matchesSearch = p.name.toLowerCase().includes(searchVal) || p.desc.toLowerCase().includes(searchVal);
-                return matchesCat && matchesSearch;
-            });
-
-            filtered.sort((a, b) => {
-                if (sortBy === 'price-asc') return a.price - b.price;
-                if (sortBy === 'price-desc') return b.price - a.price;
-                return b.createdAt - a.createdAt;
-            });
-
-            grid.innerHTML = '';
-            if (filtered.length === 0) {
-                document.getElementById('emptyState').classList.remove('hidden');
-                return;
+    function initBackgroundSlider() {
+        const slide1 = document.getElementById('bgSlide1');
+        const slide2 = document.getElementById('bgSlide2');
+        if (!slide1 || !slide2) return;
+        slide1.style.backgroundImage = `url('${bgPerfumeImages[0]}')`;
+        setInterval(() => {
+            currentBgIndex = (currentBgIndex + 1) % bgPerfumeImages.length;
+            const nextImageUrl = bgPerfumeImages[currentBgIndex];
+            if (activeSlide === 1) {
+                slide2.style.backgroundImage = `url('${nextImageUrl}')`;
+                slide2.classList.replace('opacity-0', 'opacity-100');
+                slide1.classList.replace('opacity-100', 'opacity-0');
+                activeSlide = 2;
             } else {
-                document.getElementById('emptyState').classList.add('hidden');
+                slide1.style.backgroundImage = `url('${nextImageUrl}')`;
+                slide1.classList.replace('opacity-0', 'opacity-100');
+                slide2.classList.replace('opacity-100', 'opacity-0');
+                activeSlide = 1;
             }
+        }, 5500);
+    }
 
-            filtered.forEach(p => {
-                const stockCount = p.stock !== undefined ? p.stock : 1;
-                const waMessage = encodeURIComponent(`🎄 ¡Hola! Me interesa regalar la fragancia navideña "${p.name}" (Disponibles: ${stockCount}) por $${Number(p.price).toLocaleString('es-CO')}. ¿Está disponible para entrega?`);
-                
-                const card = document.createElement('div');
-                card.className = 'bg-cardBg border border-gold-900/30 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_10px_30px_rgba(197,142,43,0.15)] hover:border-gold-500/60 group';
-                card.innerHTML = `
-                    <div>
-                        <div class="w-full h-60 bg-black/40 rounded-xl mb-3 flex items-center justify-center overflow-hidden p-2 border border-gold-900/10 relative">
-                            <img src="${p.image}" alt="${p.name}" class="max-h-full max-w-full object-contain transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x400/13131a/c58e2b?text=Perfume'">
-                            <span class="absolute top-2 right-2 bg-red-900/80 text-red-200 text-[10px] px-2 py-0.5 rounded-full border border-red-500/40 flex items-center space-x-1">
-                                <i class="fa-solid fa-gift"></i><span>Regalo Ideal</span>
-                            </span>
-                        </div>
-                        <span class="text-[10px] text-gold-400 uppercase tracking-widest">${p.category}</span>
-                        <h3 class="text-lg font-serif text-white mt-1">${p.name}</h3>
-                        <p class="text-gray-400 text-xs mt-1 line-clamp-2">${p.desc}</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-gold-900/20 flex items-center justify-between">
-                        <span class="text-white font-serif text-base">$${Number(p.price).toLocaleString('es-CO')}</span>
-                        <a href="https://wa.me/573217088014?text=${waMessage}" target="_blank" class="bg-[#25d366]/20 text-[#25d366] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1">
-                            <i class="fa-brands fa-whatsapp"></i><span>Pedir Regalo</span>
-                        </a>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+    document.addEventListener('DOMContentLoaded', () => {
+        initQuoteRotator();
+        initBackgroundSlider();
+    });
 
+    window.products = window.products || [];
+    let currentCategory = 'Todos';
+
+    function promptAdminAccess() {
+        const pin = prompt("Ingrese el PIN de Administrador:");
+        if (pin === "1106") {
+            document.getElementById('adminBadge').classList.remove('hidden');
+            openModal('adminPanelModal');
             renderAdminList();
+        } else if (pin !== null) {
+            alert("PIN incorrecto.");
+        }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setCategory(cat) {
+        currentCategory = cat;
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.className = btn.dataset.cat === cat 
+                ? 'category-btn px-5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-gold-500 to-gold-400 text-black shadow-md'
+                : 'category-btn px-5 py-2 rounded-full text-xs font-medium bg-cardBg text-gray-300 border border-gold-900/40 hover:border-gold-400/50';
+        });
+        renderProducts();
+    }
+
+    window.renderProducts = function() {
+        const grid = document.getElementById('productGrid');
+        const searchInputEl = document.getElementById('searchInput');
+        const sortByEl = document.getElementById('sortBy');
+        if (!grid || !searchInputEl || !sortByEl) return;
+
+        const searchVal = searchInputEl.value.toLowerCase();
+        const sortBy = sortByEl.value;
+        
+        const totalStockUnits = window.products.reduce((acc, p) => acc + (parseInt(p.stock) || 1), 0);
+        const topInventoryCountEl = document.getElementById('topInventoryCount');
+        if (topInventoryCountEl) {
+            topInventoryCountEl.textContent = totalStockUnits;
         }
 
-        function renderAdminList() {
-            const adminList = document.getElementById('adminProductList');
-            if (!adminList) return;
-            adminList.innerHTML = '';
+        let filtered = window.products.filter(p => {
+            const matchesCat = currentCategory === 'Todos' || p.category === currentCategory;
+            const matchesSearch = (p.name || '').toLowerCase().includes(searchVal) || (p.desc || '').toLowerCase().includes(searchVal);
+            return matchesCat && matchesSearch;
+        });
 
-            window.products.forEach(p => {
-                const currentStock = p.stock !== undefined ? p.stock : 1;
-                const row = document.createElement('div');
-                row.className = 'bg-darkBg p-4 rounded-xl border border-gold-900/30 space-y-3';
-                row.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="w-12 h-12 bg-black/40 rounded-lg flex items-center justify-center overflow-hidden p-1 flex-shrink-0 border border-gold-900/20">
-                            <img src="${p.image}" class="max-h-full max-w-full object-contain">
-                        </div>
-                        <div class="w-full">
-                            <label class="block text-[9px] text-gray-400">Nombre del Perfume</label>
-                            <input type="text" id="edit-name-${p.id}" value="${p.name}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-white">
-                        </div>
-                        <button onclick="deleteProduct('${p.id}')" class="text-red-400 hover:text-red-300 text-xs px-3 py-2 bg-red-950/40 rounded-lg flex-shrink-0 self-end" title="Eliminar artículo">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+        filtered.sort((a, b) => {
+            if (sortBy === 'price-asc') return a.price - b.price;
+            if (sortBy === 'price-desc') return b.price - a.price;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        grid.innerHTML = '';
+        const emptyState = document.getElementById('emptyState');
+        if (filtered.length === 0) {
+            if (emptyState) emptyState.classList.remove('hidden');
+            return;
+        } else {
+            if (emptyState) emptyState.classList.add('hidden');
+        }
+
+        filtered.forEach(p => {
+            const stockCount = p.stock !== undefined ? p.stock : 1;
+            const waMessage = encodeURIComponent(`🎄 ¡Hola BRAMY PARFUMS! Me interesa regalar la fragancia navideña "${p.name}" (Disponibles: ${stockCount}) por $${Number(p.price).toLocaleString('es-CO')}. ¿Está disponible para entrega?`);
+            
+            const card = document.createElement('div');
+            card.className = 'perfume-xmas-card rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_14px_35px_rgba(212,163,71,0.22)] group';
+            card.innerHTML = `
+                <div>
+                    <div class="w-full h-60 bg-black/50 rounded-xl mb-3.5 flex items-center justify-center overflow-hidden p-3 border border-gold-500/20 relative">
+                        <!-- Cinta de regalo superior izquierda -->
+                        <span class="absolute top-2.5 left-2.5 bg-xmasGreen-950/90 text-emerald-300 text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-500/40 font-semibold">
+                            ${stockCount} disp.
+                        </span>
+                        <!-- Etiqueta Regalo Ideal superior derecha -->
+                        <span class="absolute top-2.5 right-2.5 bg-gradient-to-r from-red-800 to-red-700 text-gold-200 text-[10px] px-2.5 py-0.5 rounded-full border border-gold-400/40 flex items-center space-x-1 shadow">
+                            <i class="fa-solid fa-gift text-gold-300"></i><span>Regalo Navidad</span>
+                        </span>
+                        <img src="${p.image}" alt="${p.name}" class="max-h-full max-w-full object-contain transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x400/13131a/c58e2b?text=Perfume'">
                     </div>
-
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[9px] text-gray-400">Categoría</label>
-                            <select id="edit-category-${p.id}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2 py-1 text-xs text-gray-200">
-                                <option value="Femenino" ${p.category === 'Femenino' ? 'selected' : ''}>Femenino</option>
-                                <option value="Masculino" ${p.category === 'Masculino' ? 'selected' : ''}>Masculino</option>
-                                <option value="Unisex" ${p.category === 'Unisex' ? 'selected' : ''}>Unisex</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[9px] text-gray-400">Precio ($)</label>
-                            <input type="number" id="edit-price-${p.id}" step="0.01" value="${p.price}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gold-300">
-                        </div>
-                        <div>
-                            <label class="block text-[9px] text-gray-400">Unidades</label>
-                            <input type="number" id="edit-stock-${p.id}" min="0" value="${currentStock}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gold-300">
-                        </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] text-gold-400 uppercase tracking-[0.2em] font-semibold">${p.category}</span>
+                        <i class="fa-solid fa-holly-berry text-red-500/80 text-xs"></i>
                     </div>
-
+                    <h3 class="text-lg font-serif text-white mt-1 group-hover:text-gold-300 transition-colors">${p.name}</h3>
+                    <p class="text-gray-400 text-xs mt-1.5 line-clamp-2 leading-relaxed">${p.desc}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-gold-500/20 flex items-center justify-between">
                     <div>
-                        <label class="block text-[9px] text-gray-400">Descripción y notas olfativas</label>
-                        <textarea id="edit-desc-${p.id}" rows="2" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gray-200 resize-none">${p.desc || ''}</textarea>
+                        <span class="block text-[9px] uppercase tracking-wider text-gray-400">Precio Especial</span>
+                        <span class="text-gold-300 font-serif font-bold text-lg">$${Number(p.price).toLocaleString('es-CO')}</span>
                     </div>
+                    <a href="https://wa.me/573217088014?text=${waMessage}" target="_blank" class="bg-gradient-to-r from-[#25d366]/25 to-emerald-700/25 hover:from-[#25d366] hover:to-emerald-500 text-[#4ade80] hover:text-black border border-[#25d366]/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all shadow">
+                        <i class="fa-brands fa-whatsapp text-sm"></i><span>Pedir Regalo</span>
+                    </a>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
 
-                    <div>
-                        <label class="block text-[9px] text-gray-400">Reemplazar imagen (Opcional):</label>
-                        <input type="file" id="edit-image-file-${p.id}" accept="image/*" class="w-full text-xs text-gray-400 border border-gold-900/40 rounded-lg p-1.5 bg-cardBg">
+        renderAdminList();
+    };
+
+    function renderAdminList() {
+        const adminList = document.getElementById('adminProductList');
+        if (!adminList) return;
+        adminList.innerHTML = '';
+
+        window.products.forEach(p => {
+            const currentStock = p.stock !== undefined ? p.stock : 1;
+            const row = document.createElement('div');
+            row.className = 'bg-darkBg p-4 rounded-xl border border-gold-900/40 space-y-3';
+            row.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="w-12 h-12 bg-black/40 rounded-lg flex items-center justify-center overflow-hidden p-1 flex-shrink-0 border border-gold-900/20">
+                        <img src="${p.image}" class="max-h-full max-w-full object-contain" onerror="this.src='https://placehold.co/400x400/13131a/c58e2b?text=Perfume'">
                     </div>
-
-                    <button onclick="updateProduct('${p.id}')" id="update-btn-${p.id}" class="w-full bg-gold-600 hover:bg-gold-500 text-black font-semibold py-2 rounded-lg text-xs transition-colors shadow-md">
-                        <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Todos los Cambios
+                    <div class="w-full">
+                        <label class="block text-[9px] text-gray-400">Nombre del Perfume</label>
+                        <input type="text" id="edit-name-${p.id}" value="${p.name}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-white">
+                    </div>
+                    <button onclick="deleteProduct('${p.id}')" class="text-red-400 hover:text-red-300 text-xs px-3 py-2 bg-red-950/40 rounded-lg flex-shrink-0 self-end" title="Eliminar artículo">
+                        <i class="fa-solid fa-trash"></i>
                     </button>
-                `;
-                adminList.appendChild(row);
-            });
-        }
+                </div>
 
-        function compressImage(file, maxWidth = 600, quality = 0.7) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.src = event.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[9px] text-gray-400">Categoría</label>
+                        <select id="edit-category-${p.id}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2 py-1 text-xs text-gray-200">
+                            <option value="Femenino" ${p.category === 'Femenino' ? 'selected' : ''}>Femenino</option>
+                            <option value="Masculino" ${p.category === 'Masculino' ? 'selected' : ''}>Masculino</option>
+                            <option value="Unisex" ${p.category === 'Unisex' ? 'selected' : ''}>Unisex</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] text-gray-400">Precio ($)</label>
+                        <input type="number" id="edit-price-${p.id}" step="0.01" value="${p.price}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gold-300">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] text-gray-400">Unidades</label>
+                        <input type="number" id="edit-stock-${p.id}" min="0" value="${currentStock}" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gold-300">
+                    </div>
+                </div>
 
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
+                <div>
+                    <label class="block text-[9px] text-gray-400">Descripción y notas olfativas</label>
+                    <textarea id="edit-desc-${p.id}" rows="2" class="w-full bg-cardBg border border-gold-900/40 rounded-lg px-2.5 py-1 text-xs text-gray-200 resize-none">${p.desc || ''}</textarea>
+                </div>
 
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
+                <div>
+                    <label class="block text-[9px] text-gray-400">Reemplazar imagen (Opcional):</label>
+                    <input type="file" id="edit-image-file-${p.id}" accept="image/*" class="w-full text-xs text-gray-400 border border-gold-900/40 rounded-lg p-1.5 bg-cardBg">
+                </div>
+
+                <button onclick="updateProduct('${p.id}')" id="update-btn-${p.id}" class="w-full bg-gold-600 hover:bg-gold-500 text-black font-semibold py-2 rounded-lg text-xs transition-colors shadow-md">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Todos los Cambios
+                </button>
+            `;
+            adminList.appendChild(row);
+        });
+    }
+
+    function compressImage(file, maxWidth = 600, quality = 0.7) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
                 };
+            };
+        });
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Guardando en la nube...";
+
+        const name = document.getElementById('pName').value.trim();
+        const category = document.getElementById('pCategory').value;
+        const price = parseFloat(document.getElementById('pPrice').value);
+        const stock = parseInt(document.getElementById('pStock').value) || 1;
+        const desc = document.getElementById('pDesc').value.trim();
+        const fileInput = document.getElementById('pImageFile');
+
+        try {
+            let imageUrl = 'https://placehold.co/400x400/13131a/c58e2b?text=Perfume';
+
+            if (fileInput.files && fileInput.files[0]) {
+                imageUrl = await compressImage(fileInput.files[0]);
+            }
+
+            await window.addDoc(window.perfumesRef, {
+                name,
+                category,
+                price,
+                stock,
+                desc,
+                image: imageUrl,
+                createdAt: Date.now()
             });
+
+            alert("¡Perfume navideño publicado en vivo en la nube con éxito!");
+            e.target.reset();
+        } catch (error) {
+            console.error("Error al guardar:", error);
+            alert("Hubo un error al guardar. Verifica tu conexión a internet o tus reglas de Firestore.");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Guardar Perfume en la Nube";
         }
+    }
 
-        async function handleFormSubmit(e) {
-            e.preventDefault();
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.textContent = "Guardando en la nube...";
-
-            const name = document.getElementById('pName').value.trim();
-            const category = document.getElementById('pCategory').value;
-            const price = parseFloat(document.getElementById('pPrice').value);
-            const stock = parseInt(document.getElementById('pStock').value) || 1;
-            const desc = document.getElementById('pDesc').value.trim();
-            const fileInput = document.getElementById('pImageFile');
-
+    async function deleteProduct(id) {
+        if (confirm("¿Deseas eliminar este perfume de la nube?")) {
             try {
-                let imageUrl = 'https://placehold.co/400x400/13131a/c58e2b?text=Perfume';
-
-                if (fileInput.files && fileInput.files[0]) {
-                    imageUrl = await compressImage(fileInput.files[0]);
-                }
-
-                await window.addDoc(window.perfumesRef, {
-                    name,
-                    category,
-                    price,
-                    stock,
-                    desc,
-                    image: imageUrl,
-                    createdAt: Date.now()
-                });
-
-                alert("¡Perfume navideño publicado en vivo en la nube con éxito!");
-                e.target.reset();
-            } catch (error) {
-                console.error("Error al guardar:", error);
-                alert("Hubo un error al guardar. Intenta con otra foto.");
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = "Guardar Perfume en la Nube";
-            }
-        }
-
-        async function deleteProduct(id) {
-            if (confirm("¿Deseas eliminar este perfume de la nube?")) {
                 await window.deleteDoc(window.doc(window.db, "perfumes", id));
-            }
-        }
-
-        async function updateProduct(id) {
-            const updateBtn = document.getElementById(`update-btn-${id}`);
-            updateBtn.disabled = true;
-            updateBtn.textContent = "Actualizando en la nube...";
-
-            const newName = document.getElementById(`edit-name-${id}`).value.trim();
-            const newCategory = document.getElementById(`edit-category-${id}`).value;
-            const newPrice = parseFloat(document.getElementById(`edit-price-${id}`).value);
-            const newStock = parseInt(document.getElementById(`edit-stock-${id}`).value);
-            const newDesc = document.getElementById(`edit-desc-${id}`).value.trim();
-            const fileInput = document.getElementById(`edit-image-file-${id}`);
-
-            if (!newName || isNaN(newPrice) || isNaN(newStock) || !newDesc) {
-                alert("Por favor, completa correctamente todos los campos obligatorios.");
-                updateBtn.disabled = false;
-                updateBtn.textContent = "Guardar Todos los Cambios";
-                return;
-            }
-
-            try {
-                const { updateDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
-                const productRef = doc(window.db, "perfumes", id);
-                
-                const currentProduct = window.products.find(p => p.id === id);
-                let imageUrl = currentProduct ? currentProduct.image : '';
-
-                if (fileInput.files && fileInput.files[0]) {
-                    imageUrl = await compressImage(fileInput.files[0]);
-                }
-
-                await updateDoc(productRef, {
-                    name: newName,
-                    category: newCategory,
-                    price: newPrice,
-                    stock: newStock,
-                    desc: newDesc,
-                    image: imageUrl
-                });
-
-                alert("¡Información del producto actualizada por completo en la nube con éxito!");
             } catch (error) {
-                console.error("Error al actualizar:", error);
-                alert("Hubo un error al actualizar el artículo.");
-            } finally {
-                updateBtn.disabled = false;
-                updateBtn.textContent = "Guardar Todos los Cambios";
+                console.error("Error al eliminar:", error);
+                alert("No se pudo eliminar el producto.");
             }
         }
-    </script>
+    }
+
+    async function updateProduct(id) {
+        const updateBtn = document.getElementById(`update-btn-${id}`);
+        updateBtn.disabled = true;
+        updateBtn.textContent = "Actualizando en la nube...";
+
+        const newName = document.getElementById(`edit-name-${id}`).value.trim();
+        const newCategory = document.getElementById(`edit-category-${id}`).value;
+        const newPrice = parseFloat(document.getElementById(`edit-price-${id}`).value);
+        const newStock = parseInt(document.getElementById(`edit-stock-${id}`).value);
+        const newDesc = document.getElementById(`edit-desc-${id}`).value.trim();
+        const fileInput = document.getElementById(`edit-image-file-${id}`);
+
+        if (!newName || isNaN(newPrice) || isNaN(newStock) || !newDesc) {
+            alert("Por favor, completa correctamente todos los campos obligatorios.");
+            updateBtn.disabled = false;
+            updateBtn.textContent = "Guardar Todos los Cambios";
+            return;
+        }
+
+        try {
+            const { updateDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+            const productRef = doc(window.db, "perfumes", id);
+            
+            const currentProduct = window.products.find(p => p.id === id);
+            let imageUrl = currentProduct ? currentProduct.image : '';
+
+            if (fileInput.files && fileInput.files[0]) {
+                imageUrl = await compressImage(fileInput.files[0]);
+            }
+
+            await updateDoc(productRef, {
+                name: newName,
+                category: newCategory,
+                price: newPrice,
+                stock: newStock,
+                desc: newDesc,
+                image: imageUrl
+            });
+
+            alert("¡Información del producto actualizada por completo en la nube con éxito!");
+        } catch (error) {
+            console.error("Error al actualizar:", error);
+            alert("Hubo un error al actualizar el artículo.");
+        } finally {
+            updateBtn.disabled = false;
+            updateBtn.textContent = "Guardar Todos los Cambios";
+        }
+    }
+</script>
 </body>
 </html>
